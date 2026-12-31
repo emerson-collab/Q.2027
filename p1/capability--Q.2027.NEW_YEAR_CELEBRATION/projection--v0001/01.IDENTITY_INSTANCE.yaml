@@ -1,0 +1,42 @@
+01.IDENTITY_INSTANCE.yaml:
+  q_id: Q.2027.NEW_YEAR_CELEBRATION_BASELINE
+  q_version: V0001
+  q_title: Q.2027 New Year Celebration - Projection contract of the GENERAL business capability
+  q_stage: P1
+  instance_variability:
+    instance_variables:
+    - instance_variable_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001#/instance_variability/instance_variables/household_name
+      instance_variable_id: household_name
+      variable_kind: VALUE_PARAMETER
+      required: false
+      description: Display name of the household that owns this New Year Celebration instance; shown by the mounted user interface, never a field name.
+      projection_contract:
+        binding_declaration_projection: instance_binding_declarations.parameter_slots
+        instance_value_projection: instance_parameters.qconfig.parameter_entries
+        allowed_value_types:
+        - STRING
+    - instance_variable_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001#/instance_variability/instance_variables/family_member_names
+      instance_variable_id: family_member_names
+      variable_kind: VALUE_PARAMETER
+      required: false
+      description: Names of the household members whose wishes and greetings this instance keeps.
+      projection_contract:
+        binding_declaration_projection: instance_binding_declarations.parameter_slots
+        instance_value_projection: instance_parameters.qconfig.parameter_entries
+        allowed_value_types:
+        - ARRAY
+  projection_of:
+    general_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001
+    general_contract_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001
+  identity:
+    capability_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001
+    capability_id: Q.2027.NEW_YEAR_CELEBRATION_BASELINE
+    capability_version: V0001
+    capability_contract_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001
+  ownership:
+    stage_contract_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME
+    runtime_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE
+  identity_contract:
+    stable_contract_q_id_expression: <REPOSITORY_OWNER_NAMESPACE>.<CAPABILITY_STABLE_CODE>
+    exact_contract_ref_expression: <stable_contract_q_id>@<capability_version>
+    capability_ref_expression: <stable_contract_q_id>@<capability_version>

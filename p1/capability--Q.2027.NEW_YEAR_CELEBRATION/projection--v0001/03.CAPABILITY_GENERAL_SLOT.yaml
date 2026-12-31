@@ -1,0 +1,70 @@
+03.CAPABILITY_GENERAL_SLOT.yaml:
+  binding_endpoints:
+    source_capability_contract_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001
+    target_slot_catalog_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog
+  slot_binding_profile:
+    slot_class: CAPABILITY_GENERAL_SLOT
+    source_class: CAPABILITY_GENERAL
+    binding_phase: STATIC_OVERLAY_BIND
+    value_class: PROJECTION
+  slot_collection:
+    capability_identity:
+      cardinality: ONE_PER_CAPABILITY
+      source_export_group: capability_identity
+      slots:
+        capability_ref:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/capability_ref
+          accepted_source_fact: capability_ref
+          source_path: identity.capability_ref
+        capability_id:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/capability_id
+          accepted_source_fact: capability_id
+          source_path: identity.capability_id
+        capability_version:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/capability_version
+          accepted_source_fact: capability_version
+          source_path: identity.capability_version
+        capability_contract_ref:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/capability_contract_ref
+          accepted_source_fact: capability_contract_ref
+          source_path: identity.capability_contract_ref
+        stage_contract_ref:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/stage_contract_ref
+          accepted_source_fact: stage_contract_ref
+          source_path: ownership.stage_contract_ref
+        runtime_contract_ref:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/runtime_contract_ref
+          accepted_source_fact: runtime_contract_ref
+          source_path: ownership.runtime_contract_ref
+    operation_identity:
+      cardinality: ONE_PER_OPERATION
+      source_export_group: operation_identity
+      slots:
+        operation_id:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/operation_id
+          accepted_source_fact: operation_id
+          source_path: EXACT_OPERATIONS_MEMBER_KEY
+        operation_ref:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/operation_ref
+          accepted_source_fact: operation_ref
+          source_path: operations.celebrate_new_year_countdown.operation_ref
+    interface_identity:
+      cardinality: ONE_PER_INTERFACE
+      source_export_group: interface_identity
+      slots:
+        interface_ref:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/interface_ref
+          accepted_source_fact: interface_ref
+          source_path: interfaces.celebrate_new_year_countdown_invoke.interface_ref
+        surface:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/surface
+          accepted_source_fact: surface
+          source_path: interfaces.celebrate_new_year_countdown_invoke.surface
+        kind:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/kind
+          accepted_source_fact: kind
+          source_path: interfaces.celebrate_new_year_countdown_invoke.kind
+        method_ref:
+          slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/method_ref
+          accepted_source_fact: method_ref
+          source_path: interfaces.celebrate_new_year_countdown_invoke.method_ref

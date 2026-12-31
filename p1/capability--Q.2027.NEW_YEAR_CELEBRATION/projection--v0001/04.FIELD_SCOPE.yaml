@@ -1,0 +1,60 @@
+04.FIELD_SCOPE.yaml:
+  field_usage:
+    owner_local_payload:
+    - field_name: current_time
+      source_class: OWNER_LOCAL_BUSINESS_KEY
+      placements:
+      - DYNAMIC_MOUNT_FIELD
+      boundary_name: false
+      contract_occurrences:
+      - payload_contract_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001#/contracts/celebrate_new_year_countdown/request
+        source_path: /properties/current_time
+        parent_key: null
+    - field_name: review_entries
+      source_class: OWNER_LOCAL_BUSINESS_KEY
+      placements:
+      - DYNAMIC_MOUNT_FIELD
+      boundary_name: false
+      contract_occurrences:
+      - payload_contract_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001#/contracts/celebrate_new_year_countdown/request
+        source_path: /properties/review_entries
+        parent_key: null
+      - payload_contract_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001#/contracts/celebrate_new_year_countdown/response
+        source_path: /properties/review_entries
+        parent_key: null
+    - field_name: countdown_state
+      source_class: OWNER_LOCAL_BUSINESS_KEY
+      placements:
+      - DYNAMIC_MOUNT_FIELD
+      boundary_name: false
+      contract_occurrences:
+      - payload_contract_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001#/contracts/celebrate_new_year_countdown/response
+        source_path: /properties/countdown_state
+        parent_key: null
+    - field_name: wish
+      source_class: OWNER_LOCAL_BUSINESS_KEY
+      placements:
+      - DYNAMIC_MOUNT_FIELD
+      boundary_name: false
+      contract_occurrences:
+      - payload_contract_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001#/contracts/keep_new_year_wishes_and_greetings/request
+        source_path: /properties/wish
+        parent_key: null
+    - field_name: greeting
+      source_class: OWNER_LOCAL_BUSINESS_KEY
+      placements:
+      - DYNAMIC_MOUNT_FIELD
+      boundary_name: false
+      contract_occurrences:
+      - payload_contract_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001#/contracts/keep_new_year_wishes_and_greetings/request
+        source_path: /properties/greeting
+        parent_key: null
+    - field_name: records
+      source_class: OWNER_LOCAL_BUSINESS_KEY
+      placements:
+      - DYNAMIC_MOUNT_FIELD
+      boundary_name: false
+      contract_occurrences:
+      - payload_contract_ref: Q.2027.NEW_YEAR_CELEBRATION_BASELINE@V0001#/contracts/keep_new_year_wishes_and_greetings/response
+        source_path: /properties/records
+        parent_key: null

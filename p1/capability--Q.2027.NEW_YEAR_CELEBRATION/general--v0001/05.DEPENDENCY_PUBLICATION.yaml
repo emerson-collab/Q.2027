@@ -1,0 +1,15 @@
+05.DEPENDENCY_PUBLICATION.yaml:
+  dependencies:
+    mode: DECLARED
+    local_dependencies: {}
+    external_dependencies:
+      user_interface:
+        required_capability: user_interface_assembly_and_hosting
+        description: Presentation, rendering, and hosting of this capability are supplied by the published Q.UI capabilities, mounted in through P2 on the consumer side. Q.2027 declares the need; it does not select or reimplement a user interface.
+        provider_resolution: P2_MOUNT
+  operational_relations:
+    mode: DECLARED
+    relations: {}
+  event_relations:
+    mode: NONE
+    relations: {}

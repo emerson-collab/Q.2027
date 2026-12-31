@@ -1,0 +1,112 @@
+Q.2027 Semantic Expansion
+Standard applied: BUSINESS_SEMANTIC_ENRICHMENT (BSE) @V0116
+Source: Q.2027.Specification.txt (one owner sentence, expanded here into one
+complete business logic description, as BSE requires: one input, one complete
+description; the capability and operation division lives inside this document.)
+
+1. What this program is
+Q.2027 is a New Year program for one household. Its whole business is the
+turn of the year 2026 into 2027: counting down to the first moment of 2027,
+celebrating that moment, exchanging New Year greetings, looking back at
+2026, and recording the wishes the family carries into 2027 so they can be
+revisited during the year and marked when they come true.
+
+2. Whose business it is
+The program serves the household that owns it: the owner, the owner's
+family members, and the friends who receive the household's greetings.
+There is no public audience, no sale, no advertising, and no publication of
+anyone's wishes or greetings to third parties. The records belong to the
+household.
+
+3. The single capability: New Year Celebration
+New Year Celebration is the one capability of Q.2027. It owns the business
+result "the household has crossed into 2027 together, with its greetings
+exchanged and its wishes for 2027 on record." It has exactly two
+operations; each can be started on its own and each returns its own result.
+
+4. Operation 1: Celebrate New Year Countdown
+Business name: Celebrate New Year Countdown.
+Function identifier (derived verbatim from the business name):
+celebrate_new_year_countdown.
+
+Purpose: carry the household from the last stretch of 2026 into the first
+moment of 2027 as one shared, timed celebration.
+
+Logic:
+- The target moment is fixed: 2027-01-01 00:00:00 in the America/New_York
+  time zone. The target does not move with the location of whoever opens
+  the program.
+- Before the target moment, the operation reports the remaining time as
+  days, hours, minutes and seconds, computed against New York time.
+- At the target moment, the operation enters the celebration state: it
+  declares that 2027 has begun, presents the greeting "Happy New Year
+  2027", and triggers the fireworks celebration.
+- After the target moment, the operation reports which day of 2027 it is
+  (day 1 on January 1, and so on), and the celebration can be replayed on
+  demand so the household can relive the moment.
+- The 2026 review belongs to this operation's countdown period: before the
+  target moment, the household may record the few events of 2026 it most
+  wants to remember, and those records are shown as part of the farewell
+  to the old year. Recording a review entry is optional and never blocks
+  the countdown.
+
+Inputs: the current time (read from the caller's clock, evaluated in
+America/New_York); optionally, 2026 review entries (short texts, each with
+the name of the family member who recorded it).
+Outputs: the countdown state (before / at / after the target moment), the
+remaining time or the day-of-2027 count, the celebration declaration, and
+the recorded 2026 review entries.
+Errors: if the current time cannot be determined, the operation refuses
+and reports that the countdown cannot be computed; it never guesses a
+time and never substitutes another time zone silently.
+
+5. Operation 2: Keep New Year Wishes And Greetings
+Business name: Keep New Year Wishes And Greetings.
+Function identifier (derived verbatim from the business name):
+keep_new_year_wishes_and_greetings.
+
+Purpose: hold the household's 2027 wishes and its New Year greetings as
+durable records that can be written, read back during 2027, and closed
+when a wish comes true.
+
+Logic:
+- A wish record carries: the name of the person whose wish it is, the wish
+  text, and a category chosen by that person (family, health, work, money,
+  study, or other). A wish starts in the state "open".
+- A greeting record carries: the name of the person it is addressed to,
+  the greeting text, and the name of the sender. Greeting texts may start
+  from the ready-made greetings the program offers, and the sender may
+  edit the text before it is kept; the kept record is the edited text.
+- The operation returns the household's wishes and greetings on request,
+  grouped by person, so the family can revisit them at any time in 2027.
+- When a wish comes true, the person marks it "achieved". Achieved wishes
+  stay on record and remain visible, shown as achieved; they are not
+  deleted.
+- Nothing in this operation invents wishes, greetings, names or results.
+  Every record exists only because a person wrote it.
+
+Inputs: wish records and greeting records as above; a request to list the
+records (optionally for one person); a request to mark one recorded wish
+as achieved.
+Outputs: the kept wish or greeting record; the list of records; the
+updated wish shown as achieved.
+Errors: a wish or greeting with an empty text, or without the name of its
+person, is refused and not kept; marking a wish that does not exist is
+refused and reported.
+
+6. Business rules that hold across both operations
+- Time is always evaluated in America/New_York.
+- The capability has exactly these two operations and no others.
+- Q.2027 does not build a user interface, a hosting environment, or any
+  other program of its own. Presentation and hosting are supplied by
+  capabilities mounted in through P2 (the Q.UI capabilities), and any
+  other capability this program ever needs is likewise mounted in through
+  P2, never reimplemented inside Q.2027.
+- Records are the household's own; the capability keeps them only for the
+  household and exposes them to no one else.
+
+7. Result
+When both operations have run, the household has: crossed into 2027 at
+the correct New York moment with a shared celebration, a farewell record
+of 2026, its greetings on record, and its 2027 wishes on record, open or
+achieved, ready to be revisited for the rest of the year.

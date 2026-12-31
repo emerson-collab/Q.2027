@@ -1,0 +1,13 @@
+Q.2027 Business Specification
+
+Source sentence (given by the owner, in Chinese): "Make a program for the 2027 New Year."
+
+The domain Q.2027 provides exactly one capability: New Year Celebration.
+The capability has exactly two operations:
+1. Celebrate New Year Countdown
+2. Keep New Year Wishes And Greetings
+
+Everything else the program needs (user interface, hosting, storage of records
+beyond this capability's own business records) is not built by Q.2027. It is
+mounted in through P2 from the domains that own it, in particular the user
+interface capabilities published by Q.UI.

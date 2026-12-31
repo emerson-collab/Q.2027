@@ -1,0 +1,136 @@
+02.BUSINESS_SEMANTICS.RULES.TEMPLATE.yaml:
+  purpose:
+    business_goal: Carry one household across the turn of the year 2026 into 2027 as one shared celebration, with its 2026 farewell record, its New Year greetings, and its 2027 wishes on record.
+    does_not_own:
+    - User interface, rendering, and hosting (mounted in through P2 from Q.UI)
+    - Any capability other than New Year Celebration
+    - Public publication of wishes, greetings, or review records
+  capability_rules:
+    new_york_time_only:
+      description: Every time evaluation in this capability is performed in the America/New_York time zone; no other time zone is substituted silently.
+    fixed_target_moment:
+      description: The target moment of the countdown is fixed at 2027-01-01 00:00:00 America/New_York and does not move with the location of the caller.
+    records_are_written_by_people:
+      description: No wish, greeting, or review record is invented by the capability; every record exists only because a person wrote it.
+    achieved_wishes_stay_on_record:
+      description: A wish marked achieved remains on record and visible as achieved; it is never deleted by marking.
+  operations:
+    celebrate_new_year_countdown:
+      operation_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/operations/celebrate_new_year_countdown
+      business_name: Celebrate New Year Countdown
+      function_identifier: celebrate_new_year_countdown
+      purpose: Carry the household from the last stretch of 2026 into the first moment of 2027 as one shared, timed celebration, with an optional farewell record of 2026.
+      contracts:
+        request:
+          properties:
+            current_time:
+              description: The caller's current time as an ISO 8601 timestamp; evaluated in America/New_York.
+              required: true
+            review_entries:
+              description: Optional 2026 review entries; each entry has entry_text and recorded_by (the name of the family member who recorded it).
+              required: false
+        response:
+          properties:
+            countdown_state:
+              description: One of BEFORE_TARGET, AT_TARGET, AFTER_TARGET.
+            remaining_time:
+              description: Days, hours, minutes and seconds remaining until the target moment; present only in state BEFORE_TARGET.
+            day_of_2027:
+              description: Which day of 2027 it is (1 on January 1); present only in state AFTER_TARGET.
+            celebration_message:
+              description: The celebration declaration presented at and after the target moment; the text is "Happy New Year 2027".
+            fireworks_triggered:
+              description: True when the celebration state fires the fireworks celebration (at the target moment, and on any later replay).
+            review_entries:
+              description: The recorded 2026 review entries, returned as recorded.
+        stable_error:
+          errors:
+            CURRENT_TIME_UNAVAILABLE:
+              description: The current time could not be determined; the countdown refuses and never guesses a time.
+      functions:
+        celebrate_new_year_countdown:
+          purpose: Compute the countdown state against the fixed target moment and produce the celebration result.
+          inputs:
+            current_time:
+              schema_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/celebrate_new_year_countdown/request/properties/current_time
+              required: true
+            review_entries:
+              schema_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/celebrate_new_year_countdown/request/properties/review_entries
+              required: false
+          outputs:
+            countdown_result:
+              schema_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/celebrate_new_year_countdown/response
+      rule_refs:
+      - Q.2027.NEW_YEAR_CELEBRATION@V0001#/capability_rules/new_york_time_only
+      - Q.2027.NEW_YEAR_CELEBRATION@V0001#/capability_rules/fixed_target_moment
+    keep_new_year_wishes_and_greetings:
+      operation_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/operations/keep_new_year_wishes_and_greetings
+      business_name: Keep New Year Wishes And Greetings
+      function_identifier: keep_new_year_wishes_and_greetings
+      purpose: Hold the household's 2027 wishes and New Year greetings as durable records that can be written, read back during 2027, and closed when a wish comes true.
+      contracts:
+        request:
+          properties:
+            action:
+              description: One of RECORD_WISH, RECORD_GREETING, LIST_RECORDS, MARK_WISH_ACHIEVED.
+              required: true
+            wish:
+              description: For RECORD_WISH - person_name, wish_text, and category (family, health, work, money, study, or other). A new wish starts in state OPEN.
+              required: false
+            greeting:
+              description: For RECORD_GREETING - addressed_to, greeting_text, and sender_name.
+              required: false
+            person_name:
+              description: For LIST_RECORDS - optional filter for one person's records.
+              required: false
+            wish_reference:
+              description: For MARK_WISH_ACHIEVED - the reference of the recorded wish to mark achieved.
+              required: false
+        response:
+          properties:
+            kept_record:
+              description: The wish or greeting record as kept, including its record reference and state.
+            records:
+              description: For LIST_RECORDS - the household's wishes and greetings, grouped by person; achieved wishes shown as achieved.
+            updated_wish:
+              description: For MARK_WISH_ACHIEVED - the wish record now in state ACHIEVED.
+        stable_error:
+          errors:
+            RECORD_TEXT_EMPTY:
+              description: A wish or greeting with an empty text is refused and not kept.
+            RECORD_PERSON_MISSING:
+              description: A wish or greeting without the name of its person is refused and not kept.
+            WISH_NOT_FOUND:
+              description: Marking a wish that does not exist is refused and reported.
+      functions:
+        keep_new_year_wishes_and_greetings:
+          purpose: Keep, return, and update the household's wish and greeting records exactly as people wrote them.
+          inputs:
+            action:
+              schema_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/keep_new_year_wishes_and_greetings/request/properties/action
+              required: true
+          outputs:
+            keeping_result:
+              schema_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/keep_new_year_wishes_and_greetings/response
+      rule_refs:
+      - Q.2027.NEW_YEAR_CELEBRATION@V0001#/capability_rules/records_are_written_by_people
+      - Q.2027.NEW_YEAR_CELEBRATION@V0001#/capability_rules/achieved_wishes_stay_on_record
+  interfaces:
+    celebrate_new_year_countdown_invoke:
+      interface_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/interfaces/celebrate_new_year_countdown_invoke
+      operation_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/operations/celebrate_new_year_countdown
+      surface: P1_CAPABILITY
+      kind: INVOKE
+      method_ref: celebrate_new_year_countdown
+      request_contract_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/celebrate_new_year_countdown/request
+      response_contract_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/celebrate_new_year_countdown/response
+      stable_error_contract_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/celebrate_new_year_countdown/stable_error
+    keep_new_year_wishes_and_greetings_invoke:
+      interface_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/interfaces/keep_new_year_wishes_and_greetings_invoke
+      operation_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/operations/keep_new_year_wishes_and_greetings
+      surface: P1_CAPABILITY
+      kind: INVOKE
+      method_ref: keep_new_year_wishes_and_greetings
+      request_contract_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/keep_new_year_wishes_and_greetings/request
+      response_contract_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/keep_new_year_wishes_and_greetings/response
+      stable_error_contract_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/contracts/keep_new_year_wishes_and_greetings/stable_error
