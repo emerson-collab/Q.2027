@@ -1,0 +1,10 @@
+{
+  "receiving_domain_ref": "Q.2027@V0001",
+  "provider_capability_contract_ref": "Q.UI.ASSEMBLY@V0016",
+  "publication_ref": "Q.UI.ASSEMBLY@V0016#/publications/ef1b4b6eb4208c81805e4160f1d785a4a9c1b2266691fd744ef2ba7b76cfdff2",
+  "publication_hash": "sha256:3378110abe953672ae1f16077d3ea9c090ccf9d62cabb5f1cc8622e557219664",
+  "capability_contract_content_hash": "sha256:48b80f0c28de91d02f14466ff4a68d3aea6a0a9e29098074f5d0ccf7da9faa45",
+  "contract_source_ref": "https://github.com/emerson-collab/Q.UI/tree/128e72d6c47a1089d8368d810f167263b70af5a3/repository/projections/Q.UI.ASSEMBLY/V0016",
+  "received_set_sha256": "sha256:040d19f59cbe236d5461526adec296778e0ca49f6e91667e977197a6342994c3",
+  "mounted_at": "2026-12-31T11:29:15.000Z"
+}

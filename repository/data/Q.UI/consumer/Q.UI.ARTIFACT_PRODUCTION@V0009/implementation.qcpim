@@ -1,0 +1,7 @@
+QCPIM1
+package_ref:49:Q.CAPABILITY_PACKAGE.UI.ARTIFACT_PRODUCTION@V0009
+package_content_hash:71:sha256:05200a595d3916bc1b65b685d66e84acdc713a45f92bf98266371a15862e6506
+public_entry_ref:88:p1/capability--Q.UI.ARTIFACT_PRODUCTION/projection--V0009/code/bindings.ts#bindOperation
+file_count:1:2
+F:74:p1/capability--Q.UI.ARTIFACT_PRODUCTION/projection--V0009/code/bindings.ts:sha256:a7818174080485df047b1a5741403b7abfddd4a7c7bdd67e5fd75bfc686babb3
+F:101:p1/capability--Q.UI.ARTIFACT_PRODUCTION/projection--V0009/operation--produce_artifact/code/handler.ts:sha256:24c84a4dcb4bd6b9636bc9624d20d6d515b31bcf79e077665d2f3363aed404ee

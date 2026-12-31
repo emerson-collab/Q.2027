@@ -1,0 +1,29 @@
+{
+  "consumer_domain_ref": "Q.2027",
+  "provider_domain_ref": "Q.UI",
+  "base": "repository/publications/Q.UI.ARTIFACT_PRODUCTION/V0009/",
+  "source_ref": "main",
+  "selection": {
+    "provider_domain_ref": "Q.UI@V0009",
+    "publication_ref": "Q.UI.ARTIFACT_PRODUCTION@V0009#/publications/0bc1656ef2922558023a5a207d42f915d2e15cf16900026fb95b926bcfd72b0d",
+    "publication_hash": "sha256:0abc1c9d021900e7f9f3d68f3457cd8aa8a65e46ec165bcb8968c37e51ff226f"
+  },
+  "events": [
+    "write",
+    "read",
+    "activate"
+  ],
+  "received_set_sha256": "sha256:9b32d39d905af5e077827e8e89353577814b1a9e3e2e9dc441921d4e99e7ecb1",
+  "received_files": [
+    "current.json",
+    "dynamic.json",
+    "files/p1/capability--Q.UI.ARTIFACT_PRODUCTION/projection--V0009/code/bindings.ts.bytes",
+    "files/p1/capability--Q.UI.ARTIFACT_PRODUCTION/projection--V0009/operation--produce_artifact/code/handler.ts.bytes",
+    "implementation.qcpim",
+    "notice.json",
+    "owner.json",
+    "publication.json",
+    "runtime.json",
+    "static.json"
+  ]
+}

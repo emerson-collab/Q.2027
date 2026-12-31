@@ -1,0 +1,49 @@
+import { type Host, type Stage, validate } from "../../code/projection.ts";
+import type { BusinessOperationHandler } from "../../../../runtime/code/stage_extension_contract.ts";
+
+export const operationRef =
+  "Q.UI.STYLE_MANAGEMENT@V0011#/operations/query_styles";
+
+export function handler(host: Host): BusinessOperationHandler {
+  return (request) => {
+    try {
+      const input = structuredClone(
+        (request as { input: Parameters<typeof query_styles>[0] })?.input,
+      );
+      if (
+        !input ||
+        Object.keys(request as object).some((k) => k !== "input") ||
+        Object.keys(input).some((k) => !["scope"].includes(k))
+      )
+        throw new Error("请求范围无效");
+      if (!(
+        typeof input.scope === "string" &&
+        input.scope.trim() &&
+        ["layout", "visual", "all"].includes(input.scope)
+      ))
+        throw new Error("无效字段 scope");
+      return { matches: query_styles(input, host) };
+    } catch (error) {
+      if (error && typeof error === "object" && "stable_code" in error)
+        throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      throw Object.assign(new Error(reason, { cause: error }), {
+        stable_code: "QUERY_STYLES_FAILED",
+        owner: operationRef.split("#")[0],
+        fields: { reason },
+      });
+    }
+  };
+}
+export function query_styles({ scope }: { scope: Stage | "all" }, host: Host) {
+  return host.transaction(({ styles }) => {
+    const items = styles.filter((s) => scope === "all" || scope === s.stage);
+    items.forEach((s) => validate(s, host));
+    const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+    return {
+      items: structuredClone(
+        items.sort((a, b) => cmp(a.id, b.id) || cmp(a.version, b.version)),
+      ),
+    };
+  });
+}

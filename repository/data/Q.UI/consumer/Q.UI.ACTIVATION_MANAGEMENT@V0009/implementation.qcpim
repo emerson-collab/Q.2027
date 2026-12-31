@@ -1,0 +1,9 @@
+QCPIM1
+package_ref:51:Q.CAPABILITY_PACKAGE.UI.ACTIVATION_MANAGEMENT@V0009
+package_content_hash:71:sha256:08ed992582d9d13f1a554cd5c1476543779e46b9045a75795ece2ada4281d3f2
+public_entry_ref:90:p1/capability--Q.UI.ACTIVATION_MANAGEMENT/projection--V0009/code/bindings.ts#bindOperation
+file_count:1:4
+F:76:p1/capability--Q.UI.ACTIVATION_MANAGEMENT/projection--V0009/code/bindings.ts:sha256:2ae491a8bf5691b20bc3e17ef1ec19c76089663f6e3381fe80614d63f5c4e4d3
+F:78:p1/capability--Q.UI.ACTIVATION_MANAGEMENT/projection--V0009/code/projection.ts:sha256:45d35e9c31433ab8ab04662420749bc16ee62adadaa640fe40777a1b2124fd40
+F:98:p1/capability--Q.UI.ACTIVATION_MANAGEMENT/projection--V0009/operation--activate_ui/code/handler.ts:sha256:f5af1a59b126b392b5eba74eb05af88637113eca5128e8cf89f7a8fbd0fdd952
+F:100:p1/capability--Q.UI.ACTIVATION_MANAGEMENT/projection--V0009/operation--deactivate_ui/code/handler.ts:sha256:0f88c81640782743a5c35266c95c2d91dc04d0cc54cde7c9b01638816c81a7fa

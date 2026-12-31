@@ -1,0 +1,7 @@
+QCPIM1
+package_ref:50:Q.CAPABILITY_PACKAGE.UI.MATERIAL_PREPARATION@V0008
+package_content_hash:71:sha256:296902118b4d52ee0b052c98ca6d3be539d98687e7c16a4112a5ccde41ad3a18
+public_entry_ref:89:p1/capability--Q.UI.MATERIAL_PREPARATION/projection--V0008/code/bindings.ts#bindOperation
+file_count:1:2
+F:75:p1/capability--Q.UI.MATERIAL_PREPARATION/projection--V0008/code/bindings.ts:sha256:ddd77f34f33de1f75f0d16167823b36d2373bae3d9f48ebb84645f3558db57c6
+F:102:p1/capability--Q.UI.MATERIAL_PREPARATION/projection--V0008/operation--prepare_material/code/handler.ts:sha256:156b8ad6f3dfed07d5c0b8cc4e35832fd8cf094bdf1ba0adcf9d370ed45b9880

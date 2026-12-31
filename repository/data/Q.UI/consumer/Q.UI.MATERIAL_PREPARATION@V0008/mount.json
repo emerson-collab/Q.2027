@@ -1,0 +1,10 @@
+{
+  "receiving_domain_ref": "Q.2027@V0001",
+  "provider_capability_contract_ref": "Q.UI.MATERIAL_PREPARATION@V0008",
+  "publication_ref": "Q.UI.MATERIAL_PREPARATION@V0008#/publications/9da24a6f687c2ecdaccb04b0cc2c2cf3f9dbde8323adaaa3371a91083df5ff0c",
+  "publication_hash": "sha256:b5d7d266e4221a71a9f4751393bfe85862281a0b7651c55ae4beec75b0c7ef4d",
+  "capability_contract_content_hash": "sha256:f59a5cad9048f2d35bbcdf54f0610c80dd10b965d235b2c7e0976ed9436f0f3b",
+  "contract_source_ref": "https://github.com/emerson-collab/Q.UI/tree/main/repository/projections/Q.UI.MATERIAL_PREPARATION/V0008",
+  "received_set_sha256": "sha256:cd45a26d19ee7ee144f6811d07a2084750979525aedf354c4a300f0792be2fc1",
+  "mounted_at": "2026-12-31T11:29:15.000Z"
+}

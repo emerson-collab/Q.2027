@@ -1,0 +1,140 @@
+import type { BusinessOperationHandler } from "../../../../runtime/code/stage_extension_contract.ts";
+
+export const operationRef =
+  "Q.UI.ARTIFACT_PRODUCTION@V0009#/operations/produce_artifact";
+
+export function handler(host: Host): BusinessOperationHandler {
+  return (request) => {
+    try {
+      const input = structuredClone(
+        (request as { input: Parameters<typeof produce_artifact>[0] })?.input,
+      );
+      if (
+        !input ||
+        Object.keys(request as object).some((k) => k !== "input") ||
+        Object.keys(input).some(
+          (k) => !["structure", "environment", "maker"].includes(k),
+        )
+      )
+        throw new Error("请求范围无效");
+      if (!(
+        input.structure &&
+        typeof input.structure === "object" &&
+        !Array.isArray(input.structure)
+      ))
+        throw new Error("无效字段 structure");
+      if (!(
+        input.environment &&
+        typeof input.environment === "object" &&
+        !Array.isArray(input.environment)
+      ))
+        throw new Error("无效字段 environment");
+      if (!(
+        input.maker &&
+        typeof input.maker === "object" &&
+        !Array.isArray(input.maker)
+      ))
+        throw new Error("无效字段 maker");
+      return { artifact: produce_artifact(input, host) };
+    } catch (error) {
+      if (error && typeof error === "object" && "stable_code" in error)
+        throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      throw Object.assign(new Error(reason, { cause: error }), {
+        stable_code: "PRODUCE_ARTIFACT_FAILED",
+        owner: operationRef.split("#")[0],
+        fields: { reason },
+      });
+    }
+  };
+}
+type Selection = {
+  choice: { subject: string; stage: string; id: string; version: string };
+  style: {
+    id: string;
+    version: string;
+    stage: string;
+    evidence: string;
+    content: object;
+  };
+};
+interface StylePort {
+  invoke(
+    operation: "Q.UI.STYLE_MANAGEMENT#/operations/provide_style",
+    request: { input: { subject: string; stage: string } },
+  ): { selection: Selection };
+  verifySelection(value: Selection): boolean;
+}
+function styleFor(host: StylePort, subject: string, stage: string) {
+  const { selection } = host.invoke(
+    "Q.UI.STYLE_MANAGEMENT#/operations/provide_style",
+    { input: { subject, stage } },
+  );
+  const { choice, style } = selection;
+  if (
+    !style.id ||
+    !style.version ||
+    !style.evidence ||
+    !style.content ||
+    !Object.keys(style.content).length ||
+    choice.subject !== subject ||
+    choice.stage !== stage ||
+    style.stage !== stage ||
+    style.id !== choice.id ||
+    style.version !== choice.version ||
+    !host.verifySelection(structuredClone(selection))
+  )
+    throw new Error("所选样式与对象、阶段或来源不符");
+  return structuredClone(selection);
+}
+type Structure = {
+  id: string;
+  subject: string;
+  layout_style: Selection;
+  materials: unknown[];
+  placements: unknown[];
+  layout: object;
+};
+type Environment = { id: string; device: object; accessibility: unknown[] };
+type Input = {
+  structure: Structure;
+  environment: Environment;
+  maker: { id: string };
+};
+export interface Host extends StylePort {
+  verifyStructure(structure: Structure): boolean;
+  verifyEnvironment(environment: Environment): boolean;
+  compatibleMaker(request: Input & { visual_style: Selection }): boolean;
+  artifactId(request: Input & { visual_style: Selection }): string;
+}
+
+export function produce_artifact(input: Input, host: Host) {
+  const { structure: s, environment: e, maker } = input;
+  if (
+    !s.id ||
+    !s.subject ||
+    !s.layout ||
+    !s.materials?.length ||
+    !s.placements?.length ||
+    s.layout_style?.choice.subject !== s.subject ||
+    s.layout_style.style.stage !== "layout" ||
+    !host.verifyStructure(structuredClone(s))
+  )
+    throw new Error("拼装结构未通过核验");
+  const structure = structuredClone(s);
+  if (
+    !e.id ||
+    !e.device ||
+    !Array.isArray(e.accessibility) ||
+    !host.verifyEnvironment(structuredClone(e))
+  )
+    throw new Error("目标环境不完整");
+  const bound = { structure, environment: structuredClone(e) };
+  const visual_style = styleFor(host, s.subject, "visual");
+  const artifact = { ...bound, visual_style, maker };
+  if (!maker.id || !host.compatibleMaker(structuredClone(artifact)))
+    throw new Error("指定制作方不可用或不相容");
+  const id = host.artifactId(structuredClone(artifact));
+  if (!id) throw new Error("缺少制品身份");
+  return { id, subject: s.subject, ...artifact };
+}

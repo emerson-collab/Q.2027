@@ -1,0 +1,10 @@
+{
+  "receiving_domain_ref": "Q.2027@V0001",
+  "provider_capability_contract_ref": "Q.UI.ARTIFACT_PRODUCTION@V0009",
+  "publication_ref": "Q.UI.ARTIFACT_PRODUCTION@V0009#/publications/0bc1656ef2922558023a5a207d42f915d2e15cf16900026fb95b926bcfd72b0d",
+  "publication_hash": "sha256:0abc1c9d021900e7f9f3d68f3457cd8aa8a65e46ec165bcb8968c37e51ff226f",
+  "capability_contract_content_hash": "sha256:3cc443f44f1f030a3964f61342666a4d8b5d921e8f83e110a0d45dcfe4e98028",
+  "contract_source_ref": "https://github.com/emerson-collab/Q.UI/tree/main/repository/projections/Q.UI.ARTIFACT_PRODUCTION/V0009",
+  "received_set_sha256": "sha256:9b32d39d905af5e077827e8e89353577814b1a9e3e2e9dc441921d4e99e7ecb1",
+  "mounted_at": "2026-12-31T11:29:15.000Z"
+}

@@ -1,0 +1,53 @@
+import { isDeepStrictEqual } from "node:util";
+import {
+  type Host,
+  type Style,
+  same,
+  validate,
+} from "../../code/projection.ts";
+import type { BusinessOperationHandler } from "../../../../runtime/code/stage_extension_contract.ts";
+
+export const operationRef =
+  "Q.UI.STYLE_MANAGEMENT@V0011#/operations/register_style";
+
+export function handler(host: Host): BusinessOperationHandler {
+  return (request) => {
+    try {
+      const input = structuredClone(
+        (request as { input: Parameters<typeof register_style>[0] })?.input,
+      );
+      if (
+        !input ||
+        Object.keys(request as object).some((k) => k !== "input") ||
+        Object.keys(input).some((k) => !["style"].includes(k))
+      )
+        throw new Error("请求范围无效");
+      if (!(
+        input.style &&
+        typeof input.style === "object" &&
+        !Array.isArray(input.style)
+      ))
+        throw new Error("无效字段 style");
+      return { style: register_style(input, host) };
+    } catch (error) {
+      if (error && typeof error === "object" && "stable_code" in error)
+        throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      throw Object.assign(new Error(reason, { cause: error }), {
+        stable_code: "REGISTER_STYLE_FAILED",
+        owner: operationRef.split("#")[0],
+        fields: { reason },
+      });
+    }
+  };
+}
+export function register_style({ style }: { style: Style }, host: Host) {
+  validate(style, host);
+  return host.transaction(({ styles }) => {
+    const old = styles.find((s) => same(s, style));
+    if (old && !isDeepStrictEqual(old, style))
+      throw new Error("已登记版本不可修改");
+    if (!old) styles.push(structuredClone(style));
+    return structuredClone(style);
+  });
+}

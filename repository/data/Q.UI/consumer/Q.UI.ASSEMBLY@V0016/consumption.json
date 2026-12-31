@@ -1,0 +1,29 @@
+{
+  "consumer_domain_ref": "Q.2027",
+  "provider_domain_ref": "Q.UI",
+  "base": "repository/publications/Q.UI.ASSEMBLY/V0016/",
+  "source_ref": "128e72d6c47a1089d8368d810f167263b70af5a3",
+  "selection": {
+    "provider_domain_ref": "Q.UI@V0016",
+    "publication_ref": "Q.UI.ASSEMBLY@V0016#/publications/ef1b4b6eb4208c81805e4160f1d785a4a9c1b2266691fd744ef2ba7b76cfdff2",
+    "publication_hash": "sha256:3378110abe953672ae1f16077d3ea9c090ccf9d62cabb5f1cc8622e557219664"
+  },
+  "events": [
+    "write",
+    "read",
+    "activate"
+  ],
+  "received_set_sha256": "sha256:040d19f59cbe236d5461526adec296778e0ca49f6e91667e977197a6342994c3",
+  "received_files": [
+    "current.json",
+    "dynamic.json",
+    "files/p1/capability--Q.UI.ASSEMBLY/projection--V0016/code/bindings.ts.bytes",
+    "files/p1/capability--Q.UI.ASSEMBLY/projection--V0016/operation--assemble_structure/code/handler.ts.bytes",
+    "implementation.qcpim",
+    "notice.json",
+    "owner.json",
+    "publication.json",
+    "runtime.json",
+    "static.json"
+  ]
+}

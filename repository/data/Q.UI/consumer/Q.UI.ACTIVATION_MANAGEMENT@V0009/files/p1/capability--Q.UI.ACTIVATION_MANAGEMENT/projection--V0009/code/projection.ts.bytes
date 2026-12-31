@@ -1,0 +1,47 @@
+import { isDeepStrictEqual } from "node:util";
+export type Artifact = { id: string };
+export type Request = { location: string; conditions: object };
+export type Activate = Request & { artifact: Artifact };
+export type Deactivate = Request & { instance_id: string };
+export type Relationship = {
+  instance_id: string;
+  location: string;
+  artifact: Artifact;
+  state: "active" | "inactive";
+};
+export type Proof = { receipt: string; evidence?: string };
+export interface Host {
+  readonly fixedLocation: string;
+  verifyActivation(input: Activate): boolean;
+  verifyDeactivation(input: Deactivate, current: Relationship): boolean;
+  read(location: string, instance: string): Relationship | undefined;
+  activate(input: Activate): Promise<Proof & { instance_id: string }>;
+  deactivate(input: Deactivate): Promise<Proof>;
+  verifyProof(proof: Proof, result: Relationship): boolean;
+}
+export function confirm(
+  host: Host,
+  location: string,
+  id: string,
+  artifact: Artifact,
+  state: Relationship["state"],
+  proof: Proof,
+) {
+  const actual = host.read(location, id);
+  if (
+    !id ||
+    !actual ||
+    actual.location !== location ||
+    actual.instance_id !== id ||
+    !isDeepStrictEqual(actual.artifact, artifact) ||
+    actual.state !== state ||
+    !proof.receipt ||
+    !host.verifyProof(proof, actual)
+  )
+    throw new Error("无法确认实际生效关系或凭据");
+  return structuredClone({
+    ...actual,
+    receipt: proof.receipt,
+    ...(proof.evidence ? { evidence: proof.evidence } : {}),
+  });
+}

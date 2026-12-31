@@ -1,0 +1,55 @@
+import {
+  type Host,
+  type Target,
+  target,
+  selected,
+} from "../../code/projection.ts";
+import type { BusinessOperationHandler } from "../../../../runtime/code/stage_extension_contract.ts";
+
+export const operationRef =
+  "Q.UI.STYLE_MANAGEMENT@V0011#/operations/provide_style";
+
+export function handler(host: Host): BusinessOperationHandler {
+  return (request) => {
+    try {
+      const input = structuredClone(
+        (request as { input: Parameters<typeof provide_style>[0] })?.input,
+      );
+      if (
+        !input ||
+        Object.keys(request as object).some((k) => k !== "input") ||
+        Object.keys(input).some((k) => !["subject", "stage"].includes(k))
+      )
+        throw new Error("请求范围无效");
+      if (!(typeof input.subject === "string" && input.subject.trim()))
+        throw new Error("无效字段 subject");
+      if (!(
+        typeof input.stage === "string" &&
+        input.stage.trim() &&
+        ["layout", "visual"].includes(input.stage)
+      ))
+        throw new Error("无效字段 stage");
+      return { selection: provide_style(input, host) };
+    } catch (error) {
+      if (error && typeof error === "object" && "stable_code" in error)
+        throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      throw Object.assign(new Error(reason, { cause: error }), {
+        stable_code: "PROVIDE_STYLE_FAILED",
+        owner: operationRef.split("#")[0],
+        fields: { reason },
+      });
+    }
+  };
+}
+export function provide_style(t: Target, host: Host) {
+  return host.transaction(({ choices, styles }) => {
+    const found = choices.filter((c) => target(c, t));
+    const choice = found[0];
+    if (found.length !== 1 || !choice) throw new Error("无唯一人工选择");
+    return {
+      choice: structuredClone(choice),
+      style: selected(styles, choice, host),
+    };
+  });
+}

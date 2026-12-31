@@ -1,0 +1,60 @@
+import {
+  type Host,
+  type Choice,
+  target,
+  selected,
+} from "../../code/projection.ts";
+import type { BusinessOperationHandler } from "../../../../runtime/code/stage_extension_contract.ts";
+
+export const operationRef =
+  "Q.UI.STYLE_MANAGEMENT@V0011#/operations/set_style_choice";
+
+export function handler(host: Host): BusinessOperationHandler {
+  return (request) => {
+    try {
+      const input = structuredClone(
+        (request as { input: Parameters<typeof set_style_choice>[0] })?.input,
+      );
+      if (
+        !input ||
+        Object.keys(request as object).some((k) => k !== "input") ||
+        Object.keys(input).some(
+          (k) => !["subject", "stage", "id", "version"].includes(k),
+        )
+      )
+        throw new Error("请求范围无效");
+      if (!(typeof input.subject === "string" && input.subject.trim()))
+        throw new Error("无效字段 subject");
+      if (!(
+        typeof input.stage === "string" &&
+        input.stage.trim() &&
+        ["layout", "visual"].includes(input.stage)
+      ))
+        throw new Error("无效字段 stage");
+      if (!(typeof input.id === "string" && input.id.trim()))
+        throw new Error("无效字段 id");
+      if (!(typeof input.version === "string" && input.version.trim()))
+        throw new Error("无效字段 version");
+      return { choice: set_style_choice(input, host) };
+    } catch (error) {
+      if (error && typeof error === "object" && "stable_code" in error)
+        throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      throw Object.assign(new Error(reason, { cause: error }), {
+        stable_code: "SET_STYLE_CHOICE_FAILED",
+        owner: operationRef.split("#")[0],
+        fields: { reason },
+      });
+    }
+  };
+}
+export function set_style_choice(c: Choice, host: Host) {
+  if (!host.humanChoice(structuredClone(c)))
+    throw new Error("缺少人工选择依据");
+  return host.transaction((r) => {
+    selected(r.styles, c, host);
+    r.choices = r.choices.filter((x) => !target(x, c));
+    r.choices.push(structuredClone(c));
+    return { ...c, identity: { subject: c.subject, stage: c.stage } };
+  });
+}

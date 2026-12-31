@@ -1,0 +1,31 @@
+{
+  "consumer_domain_ref": "Q.2027",
+  "provider_domain_ref": "Q.UI",
+  "base": "repository/publications/Q.UI.ACTIVATION_MANAGEMENT/V0009/",
+  "source_ref": "128e72d6c47a1089d8368d810f167263b70af5a3",
+  "selection": {
+    "provider_domain_ref": "Q.UI@V0009",
+    "publication_ref": "Q.UI.ACTIVATION_MANAGEMENT@V0009#/publications/7763280afab855a9cd6c83a6635aa93c40de7429b3d18a80f8d08356710fcf7f",
+    "publication_hash": "sha256:3554d5f24e24db2669db5a1a23567cb725720348a42e450f1b4780069c61c917"
+  },
+  "events": [
+    "write",
+    "read",
+    "activate"
+  ],
+  "received_set_sha256": "sha256:81c09f054e6065dd81e8121c3db538735f5f0aa99f9dbdee579b68fd98174568",
+  "received_files": [
+    "current.json",
+    "dynamic.json",
+    "files/p1/capability--Q.UI.ACTIVATION_MANAGEMENT/projection--V0009/code/bindings.ts.bytes",
+    "files/p1/capability--Q.UI.ACTIVATION_MANAGEMENT/projection--V0009/code/projection.ts.bytes",
+    "files/p1/capability--Q.UI.ACTIVATION_MANAGEMENT/projection--V0009/operation--activate_ui/code/handler.ts.bytes",
+    "files/p1/capability--Q.UI.ACTIVATION_MANAGEMENT/projection--V0009/operation--deactivate_ui/code/handler.ts.bytes",
+    "implementation.qcpim",
+    "notice.json",
+    "owner.json",
+    "publication.json",
+    "runtime.json",
+    "static.json"
+  ]
+}

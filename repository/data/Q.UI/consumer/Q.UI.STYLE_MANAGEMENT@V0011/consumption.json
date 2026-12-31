@@ -1,0 +1,33 @@
+{
+  "consumer_domain_ref": "Q.2027",
+  "provider_domain_ref": "Q.UI",
+  "base": "repository/publications/Q.UI.STYLE_MANAGEMENT/V0011/",
+  "source_ref": "main",
+  "selection": {
+    "provider_domain_ref": "Q.UI@V0011",
+    "publication_ref": "Q.UI.STYLE_MANAGEMENT@V0011#/publications/ab4a7e5066c20d6f9f1c9c90595e8656f0447a494d04c93b4481c4d35101dc2e",
+    "publication_hash": "sha256:33b3b491ee1b884b5826cf3d89b2e03a32e02fa73eede004cc757b4a0192e2e9"
+  },
+  "events": [
+    "write",
+    "read",
+    "activate"
+  ],
+  "received_set_sha256": "sha256:567fa6ed9e0e0bb5c28840b5e43ed43bb88b8d6cd32c2f33feac3fb0981bb3bd",
+  "received_files": [
+    "current.json",
+    "dynamic.json",
+    "files/p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/code/bindings.ts.bytes",
+    "files/p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/code/projection.ts.bytes",
+    "files/p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/operation--provide_style/code/handler.ts.bytes",
+    "files/p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/operation--query_styles/code/handler.ts.bytes",
+    "files/p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/operation--register_style/code/handler.ts.bytes",
+    "files/p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/operation--set_style_choice/code/handler.ts.bytes",
+    "implementation.qcpim",
+    "notice.json",
+    "owner.json",
+    "publication.json",
+    "runtime.json",
+    "static.json"
+  ]
+}

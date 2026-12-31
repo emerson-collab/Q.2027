@@ -1,0 +1,10 @@
+{
+  "receiving_domain_ref": "Q.2027@V0001",
+  "provider_capability_contract_ref": "Q.UI.ACTIVATION_MANAGEMENT@V0009",
+  "publication_ref": "Q.UI.ACTIVATION_MANAGEMENT@V0009#/publications/7763280afab855a9cd6c83a6635aa93c40de7429b3d18a80f8d08356710fcf7f",
+  "publication_hash": "sha256:3554d5f24e24db2669db5a1a23567cb725720348a42e450f1b4780069c61c917",
+  "capability_contract_content_hash": "sha256:793975792021530b884dc051017f8c0c5312b34587c0e56ff6b4671253e9e4b7",
+  "contract_source_ref": "https://github.com/emerson-collab/Q.UI/tree/128e72d6c47a1089d8368d810f167263b70af5a3/repository/projections/Q.UI.ACTIVATION_MANAGEMENT/V0009",
+  "received_set_sha256": "sha256:81c09f054e6065dd81e8121c3db538735f5f0aa99f9dbdee579b68fd98174568",
+  "mounted_at": "2026-12-31T11:29:15.000Z"
+}

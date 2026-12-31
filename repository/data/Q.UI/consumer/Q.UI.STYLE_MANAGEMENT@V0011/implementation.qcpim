@@ -1,0 +1,11 @@
+QCPIM1
+package_ref:46:Q.CAPABILITY_PACKAGE.UI.STYLE_MANAGEMENT@V0011
+package_content_hash:71:sha256:fb90a284a067972eb5470b4f7620446cba0e4d6a642e12606338d4c1e6e62000
+public_entry_ref:85:p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/code/bindings.ts#bindOperation
+file_count:1:6
+F:71:p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/code/bindings.ts:sha256:028a650207934d107e3b91b3c6709cf546f1e9b82a4bf36218eddb5002052d95
+F:73:p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/code/projection.ts:sha256:29fd1f2fcf6119a4f34a6b38b659de0fd74930b6286e67da4c4509a4c9c05936
+F:95:p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/operation--provide_style/code/handler.ts:sha256:b9feae151a2530c48f1074806a2514e6c653c72d6450d0cbbfcca5b96ccbbf77
+F:94:p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/operation--query_styles/code/handler.ts:sha256:c0038409c3b7e9d1c60a06d63ab47ab2fbe84539f88d6667246e70a5cd4b47e9
+F:96:p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/operation--register_style/code/handler.ts:sha256:47b60c2ade85bca2f2301110efa151cbbaaad1828f1a35934b34321281ece7cf
+F:98:p1/capability--Q.UI.STYLE_MANAGEMENT/projection--V0011/operation--set_style_choice/code/handler.ts:sha256:f09989fbfb6dedba547359ba579c221440c378fe1fa954c5e338c76bb345413b

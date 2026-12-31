@@ -1,0 +1,7 @@
+QCPIM1
+package_ref:38:Q.CAPABILITY_PACKAGE.UI.ASSEMBLY@V0016
+package_content_hash:71:sha256:af470689f61994580351c376e388aafdb62ccb26d5b9121caba6557943f40b0e
+public_entry_ref:77:p1/capability--Q.UI.ASSEMBLY/projection--V0016/code/bindings.ts#bindOperation
+file_count:1:2
+F:63:p1/capability--Q.UI.ASSEMBLY/projection--V0016/code/bindings.ts:sha256:85a69abcf419d2005e909d86420aa45ef8fd3b2f0049dd7d29c45d9afdd94960
+F:92:p1/capability--Q.UI.ASSEMBLY/projection--V0016/operation--assemble_structure/code/handler.ts:sha256:02404d01505b8f90ac0cf2848eb79d6cd0f1f8712a0dd33c4632f4f28ccefd6c

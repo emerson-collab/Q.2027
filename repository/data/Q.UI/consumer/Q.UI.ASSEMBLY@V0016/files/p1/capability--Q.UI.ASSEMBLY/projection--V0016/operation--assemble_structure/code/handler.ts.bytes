@@ -1,0 +1,219 @@
+import type { BusinessOperationHandler } from "../../../../runtime/code/stage_extension_contract.ts";
+
+export const operationRef =
+  "Q.UI.ASSEMBLY@V0016#/operations/assemble_structure";
+
+export function handler(host: Host): BusinessOperationHandler {
+  return (request) => {
+    try {
+      const input = structuredClone(
+        (request as { input: Parameters<typeof assemble_structure>[0] })?.input,
+      );
+      if (
+        !input ||
+        Object.keys(request as object).some((k) => k !== "input") ||
+        Object.keys(input).some(
+          (k) =>
+            ![
+              "subject",
+              "materials",
+              "layout",
+              "placements",
+            ].includes(k),
+        )
+      )
+        throw new Error("请求范围无效");
+      if (!(typeof input.subject === "string" && input.subject.trim()))
+        throw new Error("无效字段 subject");
+      if (!(Array.isArray(input.materials) && input.materials.length > 0))
+        throw new Error("无效字段 materials");
+      if (!(
+        input.layout &&
+        typeof input.layout === "object" &&
+        !Array.isArray(input.layout)
+      ))
+        throw new Error("无效字段 layout");
+      if (!(
+        input.placements === undefined ||
+        (Array.isArray(input.placements) && input.placements.length > 0)
+      ))
+        throw new Error("无效字段 placements");
+      if (!(
+        input.instance === undefined ||
+        (input.instance &&
+          typeof input.instance === "object" &&
+          !Array.isArray(input.instance))
+      ))
+        throw new Error("无效字段 instance");
+      return { structure: assemble_structure(input, host) };
+    } catch (error) {
+      if (error && typeof error === "object" && "stable_code" in error)
+        throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      throw Object.assign(new Error(reason, { cause: error }), {
+        stable_code: "ASSEMBLE_STRUCTURE_FAILED",
+        owner: operationRef.split("#")[0],
+        fields: { reason },
+      });
+    }
+  };
+}
+type Selection = {
+  choice: { subject: string; stage: string; id: string; version: string };
+  style: {
+    id: string;
+    version: string;
+    stage: string;
+    evidence: string;
+    content: object;
+  };
+};
+interface StylePort {
+  invoke(
+    operation: "Q.UI.STYLE_MANAGEMENT#/operations/provide_style",
+    request: { input: { subject: string; stage: string } },
+  ): { selection: Selection };
+  verifySelection(value: Selection): boolean;
+}
+function styleFor(host: StylePort, subject: string, stage: string) {
+  const { selection } = host.invoke(
+    "Q.UI.STYLE_MANAGEMENT#/operations/provide_style",
+    { input: { subject, stage } },
+  );
+  const { choice, style } = selection;
+  if (
+    !style.id ||
+    !style.version ||
+    !style.evidence ||
+    !style.content ||
+    !Object.keys(style.content).length ||
+    choice.subject !== subject ||
+    choice.stage !== stage ||
+    style.stage !== stage ||
+    style.id !== choice.id ||
+    style.version !== choice.version ||
+    !host.verifySelection(structuredClone(selection))
+  )
+    throw new Error("所选样式与对象、阶段或来源不符");
+  return structuredClone(selection);
+}
+type Material = {
+  id: string;
+  version: string;
+  source: { variables: string[]; references?: string[] };
+  sections: Record<string, unknown>;
+};
+type Placement = {
+  member?: { instance_ref: string; contract_ref: string; values: Record<string,unknown>; choices: Record<string,unknown> };
+  material: string;
+  region: string;
+  position: string;
+  order: number;
+};
+type Instance = {
+  id: string;
+  source: string;
+  version: string;
+  values: Record<string, unknown>;
+};
+const regions = {
+  single: ["标题区", "内容区", "操作区", "凭据区"],
+  suite: ["标题区", "导航区", "工作区", "辅助区", "浮层区"],
+  platform: ["标题区", "导航区", "工作区", "汇总区", "停靠区", "工具区"],
+};
+type Layout = {
+  kind: keyof typeof regions;
+  positions: Record<string, string[]>;
+};
+type Input = {
+  subject: string;
+  materials: Material[];
+  layout: Layout;
+  placements?: Placement[];
+  instance?: Instance;
+};
+export interface Host extends StylePort {
+  verifyAssembly(input: Input): boolean;
+  structureId(input: Input, layout_style: Selection): string;
+}
+
+export function assemble_structure(input: Input, host: Host) {
+  const { subject, materials, layout, instance } = input;
+  if (layout.kind !== "platform") throw new Error("版式与投影不符");
+  const names = regions[layout.kind];
+  if (
+    !host.verifyAssembly(structuredClone(input)) ||
+    !Array.isArray(names) ||
+    Object.keys(layout.positions).length !== names.length ||
+    names.some(
+      (n) =>
+        !Array.isArray(layout.positions[n]) || !layout.positions[n]?.length,
+    )
+  )
+    throw new Error("材料或版式核验失败");
+  const ids = new Set(materials.map((m) => m.id));
+  if (
+    ids.size !== materials.length ||
+    materials.some((m) => !m.id || !m.version)
+  )
+    throw new Error("材料重复或版本缺失");
+  let placements: Placement[];
+  if (input.layout.kind === "single") {
+    const m = materials[0];
+    if (materials.length !== 1 || !m || input.placements)
+      throw new Error("单项版式只接受一份材料及固定摆放");
+    placements = names.map((region) => {
+      const slots = layout.positions[region]!;
+      if (slots.length !== 1 || !slots[0] || !Object.hasOwn(m.sections, region))
+        throw new Error("单项位置或内容不完整");
+      return { material: m.id, region, position: slots[0], order: 0 };
+    });
+    if (instance) {
+      const keys = m.source.variables;
+      if (
+        instance.id !== subject ||
+        instance.source !== m.id ||
+        instance.version !== m.version ||
+        Object.keys(instance.values).length !== keys.length ||
+        keys.some((k) => !Object.hasOwn(instance.values, k))
+      )
+        throw new Error("实例依据或参数选择不符");
+    }
+  } else {
+    if (
+      instance ||
+      !input.placements ||
+      input.placements.length !== materials.length
+    )
+      throw new Error("需要逐份指定摆放");
+    const seen = new Set<string>();
+    for (const p of input.placements) {
+      if (p.member) {
+        const m = materials.find(item=>item.id===p.material);
+        const {instance_ref,contract_ref,values,choices} = p.member;
+        if (!m || !instance_ref || !contract_ref || m.source.references?.[0]!==contract_ref ||
+            !values || !choices || Object.keys(values).length!==m.source.variables.length ||
+            !m.source.variables.every(k=>Object.hasOwn(values,k)))
+          throw new Error("摆放与原材料实例不符");
+      }
+      const key = JSON.stringify([p.region, p.position, p.order]);
+      if (
+        !ids.delete(p.material) ||
+        !names.includes(p.region) ||
+        !layout.positions[p.region]?.includes(p.position) ||
+        !Number.isSafeInteger(p.order) ||
+        seen.has(key)
+      )
+        throw new Error("位置、材料或次序冲突");
+      seen.add(key);
+    }
+    placements = input.placements.slice().sort((a, b) => a.order - b.order);
+  }
+  const layout_style = styleFor(host, subject, "layout");
+  const id = host.structureId(
+    structuredClone(input),
+    structuredClone(layout_style),
+  );
+  if (!id) throw new Error("缺少结构身份");
+  return { ...input, id, placements, layout_style };
+}

@@ -1,0 +1,122 @@
+import type { BusinessOperationHandler } from "../../../../runtime/code/stage_extension_contract.ts";
+
+export const operationRef =
+  "Q.UI.MATERIAL_PREPARATION@V0008#/operations/prepare_material";
+
+export function handler(host: Host): BusinessOperationHandler {
+  return (request) => {
+    try {
+      const input = structuredClone(
+        (request as { input: Parameters<typeof prepare_material>[0] })?.input,
+      );
+      if (
+        !input ||
+        Object.keys(request as object).some((k) => k !== "input") ||
+        Object.keys(input).some((k) => !["source"].includes(k))
+      )
+        throw new Error("请求范围无效");
+      if (!(
+        input.source &&
+        typeof input.source === "object" &&
+        !Array.isArray(input.source)
+      ))
+        throw new Error("无效字段 source");
+      return { material: prepare_material(input, host) };
+    } catch (error) {
+      if (error && typeof error === "object" && "stable_code" in error)
+        throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      throw Object.assign(new Error(reason, { cause: error }), {
+        stable_code: "PREPARE_MATERIAL_FAILED",
+        owner: operationRef.split("#")[0],
+        fields: { reason },
+      });
+    }
+  };
+}
+type Source = {
+  id: string;
+  version: string;
+  origin: string;
+  evidence: string;
+  description: string;
+  operations: {
+    id: string;
+    modes: string[];
+    inputs: unknown[];
+    outputs: unknown[];
+  }[];
+  entries: { operation: string; mode: string }[];
+  references: unknown[];
+  time: unknown[];
+  states: unknown[];
+  permissions: unknown[];
+  rules: unknown[];
+  relations: unknown[];
+  credentials: unknown[];
+  variables: string[];
+};
+export interface Host {
+  // Verify authorized channel, exact source bytes, semantics and permitted entries.
+  verifySource(source: Source): boolean;
+}
+
+export function prepare_material(
+  { source: s }: { source: Source },
+  host: Host,
+) {
+  const text = (x: unknown) => typeof x === "string" && x.trim().length > 0;
+  if (
+    ![s.id, s.version, s.origin, s.description, s.evidence].every(text) ||
+    ![
+      s.operations,
+      s.entries,
+      s.references,
+      s.time,
+      s.states,
+      s.permissions,
+      s.rules,
+      s.relations,
+      s.credentials,
+      s.variables,
+    ].every(Array.isArray) ||
+    !s.operations.length ||
+    !s.variables.every(text) ||
+    new Set(s.variables).size !== s.variables.length ||
+    "values" in s ||
+    !host.verifySource(structuredClone(s))
+  )
+    throw new Error("正式来源、版本或完整性无效");
+  const modes = new Map<string, Set<string>>();
+  for (const op of s.operations) {
+    if (
+      !text(op.id) ||
+      modes.has(op.id) ||
+      !Array.isArray(op.modes) ||
+      !op.modes.every(text) ||
+      new Set(op.modes).size !== op.modes.length ||
+      !Array.isArray(op.inputs) ||
+      !Array.isArray(op.outputs)
+    )
+      throw new Error("事项重复或使用方式及输入输出不完整");
+    modes.set(op.id, new Set(op.modes));
+  }
+  const entries = new Set<string>();
+  for (const { operation, mode } of s.entries) {
+    const key = JSON.stringify([operation, mode]);
+    if (!modes.get(operation)?.has(mode) || entries.has(key))
+      throw new Error("入口重复或未对应正式事项");
+    entries.add(key);
+  }
+  return {
+    id: s.id,
+    version: s.version,
+    source: structuredClone(s),
+    sections: {
+      标题区: s.description,
+      内容区: s.operations,
+      操作区: s.entries,
+      凭据区: s.credentials,
+    },
+  };
+}

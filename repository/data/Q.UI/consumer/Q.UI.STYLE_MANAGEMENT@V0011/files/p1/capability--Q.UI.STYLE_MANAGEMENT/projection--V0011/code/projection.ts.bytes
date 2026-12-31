@@ -1,0 +1,48 @@
+export type Stage = "layout" | "visual";
+export type Id = { id: string; version: string };
+export type Style = Id & {
+  stage: Stage;
+  name: string;
+  content: Record<string, unknown>;
+  evidence: string;
+};
+export type Target = { subject: string; stage: Stage };
+export type Choice = Target & Id;
+export interface Records {
+  styles: Style[];
+  choices: Choice[];
+}
+export interface Host {
+  transaction<T>(work: (r: Records) => T): T;
+  validStyle(style: Style): boolean;
+  humanChoice(choice: Choice): boolean;
+}
+export function same(a: Id, b: Id) {
+  return a.id === b.id && a.version === b.version;
+}
+export function target(a: Target, b: Target) {
+  return a.subject === b.subject && a.stage === b.stage;
+}
+export function validate(s: Style, host: Host) {
+  if (
+    ![s.id, s.version, s.name, s.evidence].every(
+      (x) => typeof x === "string" && x.trim(),
+    ) ||
+    !["layout", "visual"].includes(s.stage) ||
+    !s.content ||
+    typeof s.content !== "object" ||
+    Array.isArray(s.content) ||
+    !Object.keys(s.content).length ||
+    !host.validStyle(structuredClone(s))
+  )
+    throw new Error("样式身份、阶段、内容或核验依据无效");
+}
+
+export function selected(styles: Style[], c: Choice, host: Host) {
+  const found = styles.filter((s) => same(s, c));
+  const s = found[0];
+  if (found.length !== 1 || !s || s.stage !== c.stage)
+    throw new Error("样式未登记或阶段不符");
+  validate(s, host);
+  return structuredClone(s);
+}

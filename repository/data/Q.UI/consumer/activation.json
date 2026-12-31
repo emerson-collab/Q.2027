@@ -1,0 +1,40 @@
+{
+  "pointer": {
+    "receiving_domain_ref": "Q.2027@V0001",
+    "mount_set_hash": "sha256:a69c36850b8c545a24f9d60fc06be16e73e0d7f2cf35753344d617ab8ec4dbbf",
+    "status": "ACTIVE"
+  },
+  "mounted_at": "2026-12-31T11:29:15.000Z",
+  "members": [
+    {
+      "provider_capability_contract_ref": "Q.UI.ASSEMBLY@V0016",
+      "publication_hash": "sha256:3378110abe953672ae1f16077d3ea9c090ccf9d62cabb5f1cc8622e557219664",
+      "received_set_sha256": "sha256:040d19f59cbe236d5461526adec296778e0ca49f6e91667e977197a6342994c3",
+      "contract_source_ref": "https://github.com/emerson-collab/Q.UI/tree/128e72d6c47a1089d8368d810f167263b70af5a3/repository/projections/Q.UI.ASSEMBLY/V0016"
+    },
+    {
+      "provider_capability_contract_ref": "Q.UI.ACTIVATION_MANAGEMENT@V0009",
+      "publication_hash": "sha256:3554d5f24e24db2669db5a1a23567cb725720348a42e450f1b4780069c61c917",
+      "received_set_sha256": "sha256:81c09f054e6065dd81e8121c3db538735f5f0aa99f9dbdee579b68fd98174568",
+      "contract_source_ref": "https://github.com/emerson-collab/Q.UI/tree/128e72d6c47a1089d8368d810f167263b70af5a3/repository/projections/Q.UI.ACTIVATION_MANAGEMENT/V0009"
+    },
+    {
+      "provider_capability_contract_ref": "Q.UI.STYLE_MANAGEMENT@V0011",
+      "publication_hash": "sha256:33b3b491ee1b884b5826cf3d89b2e03a32e02fa73eede004cc757b4a0192e2e9",
+      "received_set_sha256": "sha256:567fa6ed9e0e0bb5c28840b5e43ed43bb88b8d6cd32c2f33feac3fb0981bb3bd",
+      "contract_source_ref": "https://github.com/emerson-collab/Q.UI/tree/main/repository/projections/Q.UI.STYLE_MANAGEMENT/V0011"
+    },
+    {
+      "provider_capability_contract_ref": "Q.UI.ARTIFACT_PRODUCTION@V0009",
+      "publication_hash": "sha256:0abc1c9d021900e7f9f3d68f3457cd8aa8a65e46ec165bcb8968c37e51ff226f",
+      "received_set_sha256": "sha256:9b32d39d905af5e077827e8e89353577814b1a9e3e2e9dc441921d4e99e7ecb1",
+      "contract_source_ref": "https://github.com/emerson-collab/Q.UI/tree/main/repository/projections/Q.UI.ARTIFACT_PRODUCTION/V0009"
+    },
+    {
+      "provider_capability_contract_ref": "Q.UI.MATERIAL_PREPARATION@V0008",
+      "publication_hash": "sha256:b5d7d266e4221a71a9f4751393bfe85862281a0b7651c55ae4beec75b0c7ef4d",
+      "received_set_sha256": "sha256:cd45a26d19ee7ee144f6811d07a2084750979525aedf354c4a300f0792be2fc1",
+      "contract_source_ref": "https://github.com/emerson-collab/Q.UI/tree/main/repository/projections/Q.UI.MATERIAL_PREPARATION/V0008"
+    }
+  ]
+}

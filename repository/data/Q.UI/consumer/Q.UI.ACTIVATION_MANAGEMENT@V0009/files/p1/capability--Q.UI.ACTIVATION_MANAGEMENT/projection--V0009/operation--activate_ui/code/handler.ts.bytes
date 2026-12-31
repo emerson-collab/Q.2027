@@ -1,0 +1,62 @@
+import { type Host, type Activate, confirm } from "../../code/projection.ts";
+import type { BusinessOperationHandler } from "../../../../runtime/code/stage_extension_contract.ts";
+
+export const operationRef =
+  "Q.UI.ACTIVATION_MANAGEMENT@V0009#/operations/activate_ui";
+
+export function handler(host: Host): BusinessOperationHandler {
+  return async (request) => {
+    try {
+      const input = structuredClone(
+        (request as { input: Parameters<typeof activate_ui>[0] })?.input,
+      );
+      if (
+        !input ||
+        Object.keys(request as object).some((k) => k !== "input") ||
+        Object.keys(input).some(
+          (k) => !["artifact", "location", "conditions"].includes(k),
+        )
+      )
+        throw new Error("请求范围无效");
+      if (!(
+        input.artifact &&
+        typeof input.artifact === "object" &&
+        !Array.isArray(input.artifact)
+      ))
+        throw new Error("无效字段 artifact");
+      if (!(typeof input.location === "string" && input.location.trim()))
+        throw new Error("无效字段 location");
+      if (!(
+        input.conditions &&
+        typeof input.conditions === "object" &&
+        !Array.isArray(input.conditions)
+      ))
+        throw new Error("无效字段 conditions");
+      return { activation: await activate_ui(input, host) };
+    } catch (error) {
+      if (error && typeof error === "object" && "stable_code" in error)
+        throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      throw Object.assign(new Error(reason, { cause: error }), {
+        stable_code: "ACTIVATE_UI_FAILED",
+        owner: operationRef.split("#")[0],
+        fields: { reason },
+      });
+    }
+  };
+}
+export async function activate_ui(input: Activate, host: Host) {
+  if (!host.fixedLocation || input.location !== host.fixedLocation ||
+      new URL(input.location).protocol !== "https:") throw new Error("位置与实例绑定不符");
+  if (!input.artifact.id || !host.verifyActivation(structuredClone(input)))
+    throw new Error("制品来源、位置或启用条件不满足");
+  const proof = await host.activate(structuredClone(input));
+  return confirm(
+    host,
+    input.location,
+    proof.instance_id,
+    input.artifact,
+    "active",
+    proof,
+  );
+}

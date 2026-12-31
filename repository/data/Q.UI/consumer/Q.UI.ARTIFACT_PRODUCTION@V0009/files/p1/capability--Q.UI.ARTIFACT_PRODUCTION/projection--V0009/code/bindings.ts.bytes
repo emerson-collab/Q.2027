@@ -1,0 +1,31 @@
+import { handler as produce_artifact } from "../operation--produce_artifact/code/handler.ts";
+import {
+  revalidate_general_slots,
+  type P1CapabilityGeneralSlotProjection,
+} from "../../../runtime/code/stage_extension_contract.ts";
+
+export const contractRef = "Q.UI.ARTIFACT_PRODUCTION@V0009";
+const handlers = { produce_artifact };
+export function bindOperation<K extends keyof typeof handlers>(
+  slots: P1CapabilityGeneralSlotProjection,
+  operation: K,
+  host: Parameters<(typeof handlers)[K]>[0],
+) {
+  const { source } = revalidate_general_slots(slots);
+  const ref = contractRef + "#/operations/" + operation;
+  const iface = source.view.interfaces.find(
+    (item) =>
+      item.interface_identity.interface_ref ===
+      contractRef + "#/interfaces/" + operation + "_invoke",
+  )?.interface_identity;
+  if (
+    source.view.capability_identity.capability_contract_ref !== contractRef ||
+    !iface ||
+    iface.operation_ref !== ref ||
+    iface.method_ref !== operation ||
+    iface.surface !== "CALL" ||
+    iface.kind !== "CALL_INVOKE"
+  )
+    throw new Error("投影与已核验的 P1 槽位不符");
+  return handlers[operation](host);
+}
