@@ -1,0 +1,34 @@
+# Q.SS.STD.META.CONTRACT.CAPABILITY_INSTANCE@V0131
+identity:
+  instance_id: Q.2027.NEW_YEAR_CELEBRATION.ZHONGBO_WANG
+  instance_version: V0001
+  instance_ref: Q.2027.NEW_YEAR_CELEBRATION.ZHONGBO_WANG@V0001
+  title: Zhongbo Wang - 2027 New Year Celebration
+  capability_contract_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001
+  projection_contract_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001
+instance_parameters:
+  qconfig:
+    parameter_entries:
+    - instance_variable_id: household_name
+      instance_variable_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/instance_variability/instance_variables/household_name
+      value_type: STRING
+      value: Zhongbo Wang
+    - instance_variable_id: family_member_names
+      instance_variable_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/instance_variability/instance_variables/family_member_names
+      value_type: ARRAY
+      value:
+      - Zhongbo Wang
+instance_bindings:
+  direct_dependencies:
+    user_interface:
+      relation_ref: Q.2027.NEW_YEAR_CELEBRATION@V0001#/external_dependencies/user_interface
+      provider_resolution: P2_MOUNT
+      consumer_mount_ref: repository/data/Q.UI/consumer
+      mount_set_hash: sha256:a69c36850b8c545a24f9d60fc06be16e73e0d7f2cf35753344d617ab8ec4dbbf
+      mount_status: ACTIVE
+      provider_capability_refs:
+      - Q.UI.MATERIAL_PREPARATION@V0008
+      - Q.UI.ASSEMBLY@V0016
+      - Q.UI.STYLE_MANAGEMENT@V0011
+      - Q.UI.ARTIFACT_PRODUCTION@V0009
+      - Q.UI.ACTIVATION_MANAGEMENT@V0009
