@@ -1,0 +1,80 @@
+q_version: V0135
+q_stage: P0
+source_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135
+source_content_hash: sha256:666b6926f223c42f2ebc6ab68f6c12c0e60939638ba187531e444639ac9ca726
+source_blob_sha: cd390974538c385f3e1140554289060a416dda7f
+interfaces:
+  runtime_execution_invoke:
+    interface_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/interfaces/runtime_execution_invoke
+    surface: CALL
+    kind_code: M1
+    kind: CALL_INVOKE
+    method_ref: invoke
+    request_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/runtime_invoke_request
+    response_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/runtime_result
+    stable_error_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/stable_runtime_error
+    path:
+    - trace_id
+    - request_id
+    static_mount:
+    - hook_binding_refs
+    dynamic_mount:
+    - input
+    - runtime_context
+    - runtime_result
+  runtime_hook_bind:
+    interface_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/interfaces/runtime_hook_bind
+    surface: HOOK
+    kind_code: M2
+    kind: HOOK_BIND
+    method_ref: bind
+    request_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/hook_bind_request
+    response_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/hook_bind_result
+    stable_error_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/stable_runtime_error
+    path:
+    - hook_point_value
+    - consumer_id
+    static_mount:
+    - consumer_contract
+    - order
+    - enabled_rule
+    dynamic_mount:
+    - binding_validation
+    - stable_error
+  runtime_hook_evaluate:
+    interface_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/interfaces/runtime_hook_evaluate
+    surface: HOOK
+    kind_code: M3
+    kind: HOOK_EVALUATE
+    method_ref: evaluate
+    request_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/hook_evaluate_request
+    response_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/hook_evaluate_result
+    stable_error_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/stable_runtime_error
+    path:
+    - hook_point_value
+    - trace_id
+    - request_id
+    static_mount:
+    - consumer_contract
+    - order
+    dynamic_mount:
+    - hook_envelope
+    - hook_decision
+    - hook_evidence
+    - stable_error
+physical_model:
+  initial_template_files:
+  - .gitignore
+  - README.md
+  - package.json
+  - package-lock.json
+  - tsconfig.json
+  - spec/p0/qcon/runtime_core.qcon.yaml
+  - spec/p0/qreg/runtime_core.qreg
+  - spec/p0/qconfig/runtime_core.qconfig
+  - spec/p0/interface/runtime_interfaces.json
+  - src/p0/runtime_contract.ts
+  - src/p0/hook_anchor.ts
+  - src/p0/runtime_pipeline.ts
+  - src/p0/stage_handler.ts
+  - tests/p0/p0_runtime_core.test.ts

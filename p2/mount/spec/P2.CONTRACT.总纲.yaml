@@ -1,0 +1,738 @@
+# P2 NEXT · P2.CONTRACT.总纲
+q_id: Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION
+q_version: V0140
+contract_ref: Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0140
+q_refs:
+  supersedes:
+  - Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0139
+  desc: Q.SS.STD.P2.DESC.CROSS_DOMAIN_REALIZATION@V0140
+  drt: Q.SS.STD.P2.DRT.CROSS_DOMAIN_REALIZATION@V0140
+  depends_on:
+  - Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@${CURRENT}
+  - Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@${CURRENT}
+  - Q.SS.STD.META.CONTRACT.GOVERNED_DATA_MATERIAL@${CURRENT}
+  - Q.SS.STD.META.CONTRACT.CAPABILITY_INSTANCE@${CURRENT}
+draft_status: SOURCE_AUTHORITY_CONVERGENCE_DRAFT
+registered_source_ref: Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0139
+stage: P2
+purpose: 以 MOUNT Slot 连接受治理的三类数据与精确的能力发布、挂载和本地依赖。
+module_order:
+- 01.MOUNT_SLOT_BINDING.yaml
+- 02.DATA_DECLARATION_AND_GENERATION.yaml
+- 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml
+- 04.DATA_RECEPTION_AND_ACCESS.yaml
+module_count: 4
+operation_count: 16
+material_files:
+- static.json
+- dynamic.json
+- runtime.json
+connection_count: 1
+flow:
+  mount: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog
+  mount_consumer_module: 01.MOUNT_SLOT_BINDING.yaml#/mount_slot_catalog_ref
+  mount_owner: P1_RUNTIME_M06_SPEC_GENERATOR
+  generation_input: 02.DATA_DECLARATION_AND_GENERATION.yaml#/mount_input_slots
+  generation_output: 02.DATA_DECLARATION_AND_GENERATION.yaml#/mount_output_slots/COMMITTED_TRIAD
+  exchange: 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml#/mount_duplex_slots
+  reception_input: 04.DATA_RECEPTION_AND_ACCESS.yaml#/mount_input_slots
+  reception_output: 04.DATA_RECEPTION_AND_ACCESS.yaml#/mount_output_slots
+  capability:
+    source_mount: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/CAPABILITY
+    outbound_p2_input: 02.DATA_DECLARATION_AND_GENERATION.yaml#/mount_input_slots/CAPABILITY
+    publish: 02.DATA_DECLARATION_AND_GENERATION.yaml#/operations/publish_capability
+    exchange: 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml#/capability_exchange_contract
+    consume: 04.DATA_RECEPTION_AND_ACCESS.yaml#/operations/consume_publication
+    inbound_p2_output: 04.DATA_RECEPTION_AND_ACCESS.yaml#/mount_output_slots/CAPABILITY
+    execution_handoff: 04.DATA_RECEPTION_AND_ACCESS.yaml#/pre_execution_handoff_contract
+    post_execution_receipt: 04.DATA_RECEPTION_AND_ACCESS.yaml#/mounted_execution_receipt_contract
+code_projection:
+  directory_levels:
+  - module_id
+  - operation_id
+  one_handler_per_operation: true
+  physical_model_status: CONVERGENCE_DRAFT_NOT_PROJECTED
+  original_drt_path: ../../../Contract Template/P2.CROSS_DOMAIN_REALIZATION.NEXT/P2.DRT.NEXT.txt
+  original_drt_scope: 原 NEXT 十入口，作为来源留存。
+module_operation_counts:
+  01.MOUNT_SLOT_BINDING.yaml: 1
+  02.DATA_DECLARATION_AND_GENERATION.yaml: 5
+  03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml: 1
+  04.DATA_RECEPTION_AND_ACCESS.yaml: 9
+role_profiles:
+  Provider:
+  - capability_publishing
+  - governed_data_exposure
+  Consumer:
+  - external_capability_mounting
+  - governed_data_consumption
+  - p1_dependency_realization
+shared_modules_do_not_create_stage_roles:
+- 01.MOUNT_SLOT_BINDING.yaml
+- 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml
+governed_data_handoff_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/provider_governed_data_json_triad_contract/handoff_boundary
+governed_data_material_contract:
+  purpose: Project the governed-data material and carrier boundaries for the three-file set. M02 defines the binding and
+    wire relations, and the verified runtime Owner declaration supplies their facts.
+  compatibility_projection_only: true
+  semantic_authority: false
+  material_integrity_profile_authority_ref: Q.SS.STD.META.CONTRACT.GOVERNED_DATA_MATERIAL@${CURRENT}#/provider_materialization_program
+  canonical_semantic_source_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/provider_governed_data_json_triad_contract
+  source_authority_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/provider_governed_data_json_triad_contract/owner_declaration_boundary
+  no_new_p2_business_semantics: true
+  no_new_protocol: true
+  no_new_surface_kind_layer_or_qwide_field: true
+  q_interface_carrier_binding:
+    expose_static_data_request: input
+    expose_dynamic_data_request: input
+    expose_runtime_data_request: input
+    exposure_success_response: runtime_result
+    consume_static_data_request: input
+    consume_dynamic_data_request: input
+    consume_runtime_data_request: input
+    consumption_success_response: runtime_result
+    outcome_discriminator: outcome_type
+    failure: stable_error
+  carrier_binding_exact_mirror_of_canonical_source: true
+  canonical_source_remains_single_semantic_owner: true
+execution_boundary:
+  business_invocation_owner: RECEIVING_DOMAIN_P1
+  runtime_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@${CURRENT}
+  execution_runtime: RECEIVING_REPOSITORY_LOCAL_P0_ONLY
+  receipt_issuer: P2.Consumer
+  external_authorities_required:
+  - EXACT_SOURCE_AND_TARGET_CATALOGS
+  - EXACT_PROVIDER_PUBLICATION_AND_ARTIFACT
+  - RECEIVING_OWNER_MOUNT_POLICY
+  - RECEIVING_P1_PREDECLARED_DEPENDENCY
+source_integrity:
+  registry_source_hash: sha256:fe4c481958fa74831df50ec45db17b2588f9928c98ffe88b71941bb0b3e45c2d
+physical_model:
+  projection_only: true
+  implementation_claimed: false
+  drt_generation_contract:
+    tree_source: Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0140#/physical_model/exact_paths
+    project_exact_contract_path_manifest: true
+    exact_projected_path_count: 53
+    drt_exact_path_set_must_equal_contract_exact_path_set: true
+    path_inference_or_relocation_forbidden: true
+  exact_path_count: 53
+  exact_paths:
+  - spec/p2/mount/01.MOUNT_SLOT_BINDING.yaml
+  - spec/p2/mount/02.DATA_DECLARATION_AND_GENERATION.yaml
+  - spec/p2/mount/03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml
+  - spec/p2/mount/04.DATA_RECEPTION_AND_ACCESS.yaml
+  - spec/p2/mount/P2.CONTRACT.总纲.yaml
+  - spec/p2/mount/source-snapshot.json
+  - src/p2/data_declaration_and_generation/data_wire_format.ts
+  - src/p2/data_declaration_and_generation/expose_dynamic_data/handler.ts
+  - src/p2/data_declaration_and_generation/expose_runtime_data/handler.ts
+  - src/p2/data_declaration_and_generation/expose_static_data/handler.ts
+  - src/p2/data_declaration_and_generation/exposure_boundary.ts
+  - src/p2/data_declaration_and_generation/publication.ts
+  - src/p2/data_declaration_and_generation/publish_capability/handler.ts
+  - src/p2/data_declaration_and_generation/realize_data_triad/handler.ts
+  - src/p2/data_declaration_and_generation/triad_boundary.ts
+  - src/p2/data_reception_and_access/activate_mount_set/handler.ts
+  - src/p2/data_reception_and_access/active.ts
+  - src/p2/data_reception_and_access/capability_mounts.ts
+  - src/p2/data_reception_and_access/consume_dynamic_data/handler.ts
+  - src/p2/data_reception_and_access/consume_publication/handler.ts
+  - src/p2/data_reception_and_access/consume_runtime_data/handler.ts
+  - src/p2/data_reception_and_access/consume_static_data/handler.ts
+  - src/p2/data_reception_and_access/consumption_boundary.ts
+  - src/p2/data_reception_and_access/create_mount_set/handler.ts
+  - src/p2/data_reception_and_access/execution_receipt.ts
+  - src/p2/data_reception_and_access/functions.ts
+  - src/p2/data_reception_and_access/realize_dependency/handler.ts
+  - src/p2/data_reception_and_access/receive_data_set/handler.ts
+  - src/p2/data_reception_and_access/rollback_mount/handler.ts
+  - src/p2/mount_slot_binding/capability_endpoints.ts
+  - src/p2/mount_slot_binding/edge_checks.ts
+  - src/p2/mount_slot_binding/resolution.ts
+  - src/p2/mount_slot_binding/resolve_mount_slots/handler.ts
+  - src/p2/shared/bindings.ts
+  - src/p2/shared/boundary.ts
+  - src/p2/shared/byte_integrity.ts
+  - src/p2/shared/categories.ts
+  - src/p2/shared/connections.ts
+  - src/p2/shared/owner_store.ts
+  - src/p2/shared/technical.ts
+  - src/p2/unified_bidirectional_exchange/exchange_data/handler.ts
+  - src/p2/unified_bidirectional_exchange/functions.ts
+  - tests/l3/p2/rule_traceability_review.test.ts
+  - tests/p2/mount/capability_endpoints.test.ts
+  - tests/p2/mount/committed_set_evidence.test.ts
+  - tests/p2/mount/data_exchange_execution.test.ts
+  - tests/p2/mount/data_wire_format.test.ts
+  - tests/p2/mount/dispatch_integrity.test.ts
+  - tests/p2/mount/mount_structure.test.ts
+  - tests/p2/mount/mounted_capability_delivery.test.ts
+  - tests/p2/mount/operation_boundaries.test.ts
+  - tests/p2/mount/registered_source_inventory.test.ts
+  - tests/p2/mount/support/fixture.ts
+  exact_path_manifest_complete: true
+  path_name_inference_forbidden: true
+  exact_paths_equal_version_matched_drt_projection_required: true
+contract_invariants:
+  rule_set_id: q.p2.cross_domain_realization.contract_invariants
+  rule_set_version: V0125
+  rule_count: 44
+  source_contract_ref: Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0140
+  authority_kind: CONTRACT
+  rules:
+    P2-CON-001:
+      rule_id: P2-CON-001
+      sequence: 1
+      assertion: P2 is the only current cross-domain realization Stage identity; Provider and Consumer remain exactly two
+        role profiles.
+      rule_version: V0108
+      evidence_required:
+      - exact_contract_projection
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-002:
+      rule_id: P2-CON-002
+      sequence: 2
+      assertion: Provider and Consumer are parallel independent role partitions and no intra-Domain Provider->Consumer serial
+        authority chain exists.
+      rule_version: V0108
+      evidence_required:
+      - exact_contract_projection
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-003:
+      rule_id: P2-CON-003
+      sequence: 3
+      assertion: Provider contains exactly capability_publishing and governed_data_exposure.
+      rule_version: V0108
+      evidence_required:
+      - capability_profile_projection
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-004:
+      rule_id: P2-CON-004
+      sequence: 4
+      assertion: Consumer contains exactly external_capability_mounting, governed_data_consumption and p1_dependency_realization.
+      rule_version: V0108
+      evidence_required:
+      - capability_profile_projection
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-005:
+      rule_id: P2-CON-005
+      sequence: 5
+      assertion: governed_data_exposure exposes only STATIC, DYNAMIC and RUNTIME local data categories and does not redefine
+        Meta classification.
+      rule_version: V0108
+      evidence_required:
+      - exact_contract_projection
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-006:
+      rule_id: P2-CON-006
+      sequence: 6
+      assertion: P2.Consumer governed_data_consumption consumes Provider-exposed STATIC/DYNAMIC/RUNTIME material while preserving
+        source identity/provenance/authority/integrity, may complete without P1 dependency realization, and does not create
+        Evidence, Observation, RuleResult, GateResult or receiving-P1 business semantics.
+      rule_version: V0109
+      evidence_required:
+      - exact_reference_evidence
+      - artifact_binding_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-007:
+      rule_id: P2-CON-007
+      sequence: 7
+      assertion: No non-change cross-domain consumer directly reads another Domain P1 implementation.
+      rule_version: V0108
+      evidence_required:
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-008:
+      rule_id: P2-CON-008
+      sequence: 8
+      assertion: Receiving P1 predeclares the exact local_dependency_ref and Operation use before capability consumption of
+        an external mounted Provider Capability; this dependency requirement does not apply to direct STATIC/DYNAMIC/RUNTIME
+        governed-data consumption.
+      rule_version: V0109
+      evidence_required:
+      - capability_profile_projection
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-009:
+      rule_id: P2-CON-009
+      sequence: 9
+      assertion: Receiving local P0 is the only runtime used for mounted Q Interface execution.
+      rule_version: V0108
+      evidence_required:
+      - execution_receipt
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-010:
+      rule_id: P2-CON-010
+      sequence: 10
+      assertion: Exact Q Interface identity/request/response/outcome/StableError/layer semantics are preserved without translation
+        or a second protocol.
+      rule_version: V0108
+      evidence_required:
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-011:
+      rule_id: P2-CON-011
+      sequence: 11
+      assertion: All standard Interface/Layer fields resolve to the current 103-field dictionary; no local global-field alias
+        exists.
+      rule_version: V0108
+      evidence_required:
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-012:
+      rule_id: P2-CON-012
+      sequence: 12
+      assertion: P2 Stage identity owns no relational database scope; persisted facts resolve to an exact Domain persistence
+        owner.
+      rule_version: V0108
+      evidence_required:
+      - persistence_schema_binding
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-013:
+      rule_id: P2-CON-013
+      sequence: 13
+      assertion: Cross-domain SQL/FK coupling is absent.
+      rule_version: V0108
+      evidence_required:
+      - persistence_schema_binding
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-014:
+      rule_id: P2-CON-014
+      sequence: 14
+      assertion: P2 produces no Q.Gate RuleResult/GateResult and no Activation state.
+      rule_version: V0108
+      evidence_required:
+      - exact_contract_projection
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-015:
+      rule_id: P2-CON-015
+      sequence: 15
+      assertion: The Q.Standard-selected ACTIVE exact P2 Contract is CURRENT; raw newest Source presence, numeric/file ordering,
+        Gate verdict, implementation existence and database state do not independently select P2 authority.
+      rule_version: V0113
+      evidence_required:
+      - exact_contract_projection
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-016:
+      rule_id: P2-CON-016
+      sequence: 16
+      assertion: Receiving P1 owns dependency semantics and invokes only through its current dependency_invoke framework interface;
+        P2.Consumer only realizes the exact predeclared local_dependency_ref/Operation binding and never creates or writes
+        a new P1 business Interface.
+      rule_version: V0108
+      evidence_required:
+      - exact_contract_projection
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-017:
+      rule_id: P2-CON-017
+      sequence: 17
+      assertion: Capability publication preserves one exact Capability Contract ref/hash and cannot publish inferred or redefined
+        Capability semantics. The publication is verified against the closed canonical publication preimage defined in M02
+        (excluding the publication_hash field itself); each artifact content_hash is the SHA-256 of its exact original bytes;
+        and the published endpoint projection must match the Provider P1 Owner independent static extraction authority, which
+        a committed publication copy alone does not prove. Publication must use the resolved static extraction of the Q.Standard-selected CURRENT P1 and source-versus-projection closure specified in M02.
+        Unresolved author-stage hashes cannot authorize publication.
+      rule_version: V0114
+      evidence_required:
+      - capability_profile_projection
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+      source_refs:
+      - 02.DATA_DECLARATION_AND_GENERATION.yaml#/publication_wire_format/publication_record/source_and_closure
+      - 02.DATA_DECLARATION_AND_GENERATION.yaml#/publication_wire_format
+      - 01.MOUNT_SLOT_BINDING.yaml#/provider_owner_endpoint_authority
+    P2-CON-018:
+      rule_id: P2-CON-018
+      sequence: 18
+      assertion: P2.Provider governed_data_exposure deterministically partitions only the exact authenticated runtime Owner
+        bindings by binding.data_category under M02 binding_record and validates their source revision, selection and declared
+        member relations. It verifies material under the exact owning integrity profile governed by GOVERNED_DATA_MATERIAL
+        and materializes exactly static.json, dynamic.json and runtime.json before outward exposure. Standard text cannot
+        supply missing Owner facts and P1 Interface layers may not select a category or filename.
+      rule_version: V0113
+      evidence_required:
+      - exact_contract_projection
+      - artifact_binding_evidence
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+      source_refs:
+      - 02.DATA_DECLARATION_AND_GENERATION.yaml#/provider_governed_data_json_triad_contract/owner_declaration_boundary
+      - 02.DATA_DECLARATION_AND_GENERATION.yaml#/data_wire_format/binding_record
+      - 02.DATA_DECLARATION_AND_GENERATION.yaml#/provider_governed_data_json_triad_contract/materialization_integrity
+    P2-CON-019:
+      rule_id: P2-CON-019
+      sequence: 19
+      assertion: DYNAMIC material preserves exact declared source authority and source-revision/selection semantics before
+        materialization; P2 may not infer current state from code, field names, runtime samples or P1 Interface layers.
+      rule_version: V0111
+      evidence_required:
+      - artifact_binding_evidence
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-020:
+      rule_id: P2-CON-020
+      sequence: 20
+      assertion: All three canonical governed-data JSON files are durably written and exact-hash read back before the ordered
+        triad-set hash is accepted or any triad current pointer/commit becomes visible; partial triad commit is forbidden.
+        Each file hash is the SHA-256 of the file exact original bytes, and the accepted triad-set hash is the canonical ordered
+        tuple of the three Sha256Digest values in static, dynamic, runtime order as defined in M02; FETCH acceptance additionally
+        requires that the fetched set is the peer Owner committed set of the same source and Generation.
+      rule_version: V0112
+      evidence_required:
+      - artifact_binding_evidence
+      - execution_receipt
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+      source_refs:
+      - 02.DATA_DECLARATION_AND_GENERATION.yaml#/data_wire_format/ordered_file_hashes
+      - 02.DATA_DECLARATION_AND_GENERATION.yaml#/data_wire_format/committed_set_evidence
+      - 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml#/data_commit_authority
+    P2-CON-021:
+      rule_id: P2-CON-021
+      sequence: 21
+      assertion: P2.Consumer may consume verified static.json, dynamic.json or runtime.json material independently of receiving-P1
+        dependency realization while preserving exact category/source/provenance/authority/integrity bindings.
+      rule_version: V0111
+      evidence_required:
+      - exact_reference_evidence
+      - artifact_binding_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-022:
+      rule_id: P2-CON-022
+      sequence: 22
+      assertion: The canonical governed-data JSON file representation uses only P2-local nested material keys and exact existing
+        Q-wide fields; it creates no new Q-wide Field identity and excludes undeclared or raw secret material.
+      rule_version: V0111
+      evidence_required:
+      - schema_evidence
+      - security_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-023:
+      rule_id: P2-CON-023
+      sequence: 23
+      assertion: P2 verification assets are executed only through the exact Q.Workflow System Interface; P2 owns no stage-local
+        verification workflow launcher and Q.Gate remains the final verdict authority.
+      rule_version: V0100
+      evidence_required:
+      - exact_contract_projection
+      - filesystem_inventory
+      - authority_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-029:
+      rule_id: P2-CON-029
+      sequence: 29
+      assertion: P2 is a fixed cross-Domain connection Skeleton; concrete Capability/Operation business semantics remain P1-owned
+        and cannot mutate P2 Skeleton authority.
+      rule_version: V0113
+      evidence_required:
+      - exact_contract_projection
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-030:
+      rule_id: P2-CON-030
+      sequence: 30
+      assertion: Exact Capability/Operation Contract change facts may cross Domains only through existing governed P2 publication/data
+        handoff semantics, preserving source identity, refs, hashes and authority; P2 does not decide evolution.
+      rule_version: V0113
+      evidence_required:
+      - exact_contract_projection
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-031:
+      rule_id: P2-CON-031
+      sequence: 31
+      assertion: A business Capability/Operation change affecting multiple Domains is handled by P2 propagation plus independent
+        receiving-Domain P3 evolution and does not invoke P4 business-evolution execution solely because multiple Domains
+        are involved.
+      rule_version: V0113
+      evidence_required:
+      - exact_contract_projection
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-032:
+      rule_id: P2-CON-032
+      sequence: 32
+      assertion: A Meta or P0-P4 Standard/Skeleton Contract change may use P2 only to transport governed facts; P4 owns Standard/Skeleton
+        co-evolution coordination and P2 never mutates the affected Contracts.
+      rule_version: V0113
+      evidence_required:
+      - exact_contract_projection
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-033:
+      rule_id: P2-CON-033
+      sequence: 33
+      assertion: Every mounted-capability execution by the receiving Domain's P1 through its local P0 occurs only after verified
+        receiving-P1 dependency_realization_binding and operation_use_binding resolution under the P2 pre-execution handoff,
+        and every such execution is answered by one immutable deterministic P2.Consumer execution receipt, issued by M04 after
+        the execution facts return, bound to those bindings, the active mount set/member, exact Q Interface, implementation
+        binding, receiving local P0 runtime result and trace/request identity.
+      rule_version: V0116
+      evidence_required:
+      - execution_receipt
+      - exact_reference_evidence
+      - dependency_realization_readback
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-034:
+      rule_id: P2-CON-034
+      sequence: 34
+      assertion: P2 execution receipt material is evidence-only, persists only as exact implementing or receiving Domain owner-local
+        Skeleton/runtime state, creates no P2 Stage database ownership, and never becomes Gate verdict, provider business-result
+        authority, receiving-P1 business semantics, Activation state, transport authority or caller-selected identity.
+      rule_version: V0117
+      evidence_required:
+      - exact_reference_evidence
+      - artifact_binding_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-035:
+      rule_id: P2-CON-035
+      sequence: 35
+      assertion: An executable Provider publication carries one immutable implementation material binding with exact logical
+        artifact_ref, exact content_hash, provider-neutral locator binding and exact entry_symbol_ref; a mutable repository
+        path, provider URL, unverified bytes or transport-owned binding is insufficient for executable mount realization.
+      rule_version: V0115
+      evidence_required:
+      - artifact_binding_evidence
+      - exact_reference_evidence
+      - security_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-036:
+      rule_id: P2-CON-036
+      sequence: 36
+      assertion: P2.Consumer resolves and hash-verifies the executable implementation artifact before create_mount, materializes
+        one verified resolver_state, preserves that state through mount activation, and fails closed if exact material cannot
+        be loaded for the receiving repository local P0 runtime; HTTP, SQL, wrapper, mapping and second-runtime substitution
+        are forbidden.
+      rule_version: V0115
+      evidence_required:
+      - artifact_binding_evidence
+      - execution_receipt
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-037:
+      rule_id: P2-CON-037
+      sequence: 37
+      assertion: Every mounted capability execution receipt binds the exact verified implementation resolver_state, dependency_realization_binding
+        and operation_use_binding in addition to active mount, exact Q Interface, receiving local P0 runtime result and trace/request
+        identity; caller, provider transport and launcher cannot override those bindings or receipt identity.
+      rule_version: V0116
+      evidence_required:
+      - execution_receipt
+      - artifact_binding_evidence
+      - exact_reference_evidence
+      - dependency_realization_readback
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-038:
+      rule_id: P2-CON-038
+      sequence: 38
+      assertion: Every successful P2.Consumer create_mount persists one immutable exact per-Provider-Capability mount record
+        as owner-local state of the exact receiving Domain and completes exact read-back identity verification before that
+        mount may enter any active mount set; no separate Database Persistence Meta Standard is required.
+      rule_version: V0117
+      evidence_required:
+      - persistence_schema_binding
+      - exact_reference_evidence
+      - artifact_binding_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-039:
+      rule_id: P2-CON-039
+      sequence: 39
+      assertion: 'Single-member activation is served by P2.Consumer activate_mount_set as the singleton case of mount-set
+        activation: it reads and verifies the exact retained INACTIVE mount record, re-verifies immutable implementation material,
+        materializes the exact singleton mount set, then switches the receiving-Domain active mount-set pointer atomically
+        last and reads back the exact pointer; no separate activate_mount operation exists.'
+      rule_version: V0118
+      evidence_required:
+      - persistence_schema_binding
+      - artifact_binding_evidence
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-040:
+      rule_id: P2-CON-040
+      sequence: 40
+      assertion: P2.Consumer restart recovery resolves the exact active mount-set pointer first, resolves the exact retained
+        mount-set record and every referenced retained mount record, verifies all identities and immutable implementation
+        materials, and reconstructs ACTIVE mount-set state only after complete successful re-verification; any missing or
+        mismatched element fails closed.
+      rule_version: V0117
+      evidence_required:
+      - persistence_schema_binding
+      - artifact_binding_evidence
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-041:
+      rule_id: P2-CON-041
+      sequence: 41
+      assertion: Durable P2 mount and mount-set state is owned by the exact receiving Domain and physically realized only
+        by that repository Skeleton/runtime; P2 Stage database ownership remains zero, no separate Database Persistence Meta
+        Standard is a P2 dependency, and Provider ownership, cross-owner foreign keys and direct cross-Domain SQL business
+        dependency remain forbidden.
+      rule_version: V0117
+      evidence_required:
+      - persistence_schema_binding
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-042:
+      rule_id: P2-CON-042
+      sequence: 42
+      assertion: A receiving Business Domain is not required to create a Domain Contract successor solely to duplicate generic
+        P2 mount, mount-set or active mount-set pointer storage definitions; those records are owner-local implementation
+        state and change no business Capability, Operation, Interface, Gate verdict, Activation or business semantics.
+      rule_version: V0117
+      evidence_required:
+      - persistence_schema_binding
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-043:
+      rule_id: P2-CON-043
+      sequence: 43
+      assertion: A P2 mount binds exactly one immutable Provider Capability publication identified by one exact Capability
+        Contract ref/hash; a Domain-wide mount or semantic merge of multiple Provider Capabilities into one mount is forbidden.
+        The bound publication ref and hash are those of the unified M02 publication representation as decoded and recomputed
+        by M04, and the mount preimage includes the exact resolver_state binding hash defined in M04.
+      rule_version: V0118
+      evidence_required:
+      - exact_contract_projection
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+      source_refs:
+      - 02.DATA_DECLARATION_AND_GENERATION.yaml#/publication_wire_format/committed_identity
+      - 04.DATA_RECEPTION_AND_ACCESS.yaml#/durable_identity_hashes/mount_hash
+    P2-CON-044:
+      rule_id: P2-CON-044
+      sequence: 44
+      assertion: P2.Consumer create_mount_set composes one or more exact retained mounts belonging to the same receiving Domain,
+        requires a unique Provider Capability Contract ref per member, canonicalizes member order, derives one deterministic
+        mount_set_hash, persists the immutable set, and requires exact read-back before activation eligibility.
+      rule_version: V0117
+      evidence_required:
+      - persistence_schema_binding
+      - exact_reference_evidence
+      - artifact_binding_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-045:
+      rule_id: P2-CON-045
+      sequence: 45
+      assertion: P2.Consumer activate_mount_set re-verifies the retained mount set, every member mount and every immutable
+        implementation binding before atomically switching the receiving-Domain active_mount_set_pointer last; the previous
+        active set remains recoverable and any pre-switch failure preserves the prior pointer.
+      rule_version: V0117
+      evidence_required:
+      - persistence_schema_binding
+      - artifact_binding_evidence
+      - exact_reference_evidence
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-046:
+      rule_id: P2-CON-046
+      sequence: 46
+      assertion: A receiving Domain may have one ACTIVE mount set containing multiple independently governed Provider Capability
+        mounts; runtime member selection resolves exactly one member by exact Provider Capability Contract and Interface binding,
+        and no member implicitly authorizes another Provider Capability.
+      rule_version: V0117
+      evidence_required:
+      - exact_reference_evidence
+      - execution_receipt
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-047:
+      rule_id: P2-CON-047
+      sequence: 47
+      assertion: Mounted-capability consumption by the receiving Domain's P1 is ineligible until the exact active mount-set
+        member is bound through a verified receiving-P1 dependency_realization_binding and matching operation_use_binding;
+        its deterministic P2.Consumer execution receipt binds the active mount-set hash, selected member mount hash and both
+        dependency-binding hashes.
+      rule_version: V0119
+      evidence_required:
+      - execution_receipt
+      - artifact_binding_evidence
+      - exact_reference_evidence
+      - dependency_realization_readback
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-048:
+      rule_id: P2-CON-048
+      sequence: 48
+      assertion: Q.SS.STD.META.CONTRACT.DATABASE_PERSISTENCE is not a normative dependency of this P2 successor; physical
+        persistence technology, table names and storage layout are non-semantic receiving-repository implementation details
+        unless another CURRENT authority explicitly governs them.
+      rule_version: V0117
+      evidence_required:
+      - exact_contract_projection
+      - persistence_schema_binding
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+    P2-CON-049:
+      rule_id: P2-CON-049
+      sequence: 49
+      assertion: 'Every successful P2.Consumer realize_dependency for an ACTIVE_MOUNT_SET_MEMBER must persist the exact dependency_realization_binding
+        as an immutable receiving-owner-local durable fact keyed by receiving_domain_ref, exact_owner_capability_ref, exact_receiving_operation_ref,
+        exact_local_dependency_ref and active_mount_set_hash, verify exact read-back and binding_hash identity before bind_operation_use
+        is eligible, and resolve/reverify that exact durable dependency binding after restart before the receiving P1 dependency
+        is treated as active; operation_use_binding is not required to be durable by this Contract. The dependency_realization_binding
+        hash and the operation_use_binding are computed over the exact canonical preimages defined in M04: the durable key
+        and persisted fact for the dependency binding, and the post-read-back inline preimage for operation-use.'
+      rule_version: V0102
+      evidence_required:
+      - persistence_schema_binding
+      - exact_reference_evidence
+      - dependency_realization_readback
+      predicate_binding: resolve_exact_supported_predicate_from_current_q_gate_catalog_before_gate_ingestion
+      local_predicate_type_invented: false
+      source_refs:
+      - 04.DATA_RECEPTION_AND_ACCESS.yaml#/durable_identity_hashes/dependency_realization_binding_hash
+      - 04.DATA_RECEPTION_AND_ACCESS.yaml#/durable_identity_hashes/operation_use_binding_hash
+module_checks:
+  rule_set_id: q.p2.cross_domain_realization.module_checks
+  rule_set_version: V0004
+  rule_count: 6
+  source_contract_ref: Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0140
+  authority_kind: CONTRACT
+  rule_refs:
+    P2-MSB-001: 01.MOUNT_SLOT_BINDING.yaml#/fixed_rules/mount_slot_resolution
+    P2-DDG-001: 02.DATA_DECLARATION_AND_GENERATION.yaml#/fixed_rules/category_partition
+    P2-DDG-002: 02.DATA_DECLARATION_AND_GENERATION.yaml#/fixed_rules/atomic_triad_commit
+    P2-UBE-001: 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml#/fixed_rules/exchange_data
+    P2-DRA-001: 04.DATA_RECEPTION_AND_ACCESS.yaml#/fixed_rules/verified_set_activation
+    P2-DRA-002: 04.DATA_RECEPTION_AND_ACCESS.yaml#/fixed_rules/category_consumption

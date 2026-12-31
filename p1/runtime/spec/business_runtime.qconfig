@@ -1,0 +1,6 @@
+{
+  "runtime_owner": "P0",
+  "second_runtime_forbidden": true,
+  "static_projection_must_not_execute_business_operation": true,
+  "p1_has_no_downstream_publication_execution": true
+}

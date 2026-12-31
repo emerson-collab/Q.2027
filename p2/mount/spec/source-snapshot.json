@@ -1,0 +1,33 @@
+{
+  "contract_ref": "Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0140",
+  "archive_sha256": "8f946fd8902e72397c80e85c61b2b2d58d6d6ccb6aff2645c3c8f5f733fc757f",
+  "files": [
+    {
+      "path": "CONTRACT/01.MOUNT_SLOT_BINDING.yaml",
+      "sha256": "7350523e6c670f7e647e9ddd58a34efbd67d9863f0af5e3225c5c9b9d240ec9d",
+      "byte_length": 10443
+    },
+    {
+      "path": "CONTRACT/02.DATA_DECLARATION_AND_GENERATION.yaml",
+      "sha256": "66edd3181231bd39e0f337579c564df044c4621dbdb3aeb799cef8d1f2fa4cd1",
+      "byte_length": 40946
+    },
+    {
+      "path": "CONTRACT/03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml",
+      "sha256": "819b016580b9e034190354ad954a20026e33f02d7d7836ad738f1505cc3ca2f6",
+      "byte_length": 16705
+    },
+    {
+      "path": "CONTRACT/04.DATA_RECEPTION_AND_ACCESS.yaml",
+      "sha256": "f0e2286f58944519071b0bd4f5045e5481f850cbcb521091204131c094dd06a5",
+      "byte_length": 64334
+    },
+    {
+      "path": "CONTRACT/P2.CONTRACT.总纲.yaml",
+      "sha256": "e5f923dc964068ffa1d42bb2c22a729f284c98678bbb478125fe1b86f5213dbf",
+      "byte_length": 39372
+    }
+  ],
+  "revision_commit": "d5f658eb0731d0b2d6ff72a41f228e7ee0557df7",
+  "registered_revision": "Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0141"
+}

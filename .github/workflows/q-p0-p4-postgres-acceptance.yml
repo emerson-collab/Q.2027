@@ -1,0 +1,110 @@
+name: Q P0-P4 PostgreSQL acceptance
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  connection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked TypeScript dependencies
+        run: npm ci --ignore-scripts
+      - name: Compare repository typecheck with exact pre-migration baseline
+        run: |
+          set -e
+          baseline="$RUNNER_TEMP/q-p0-p4-baseline"
+          mkdir -p "$baseline"
+          git archive 2a9c16e2f191d04ad810d1fc72fae26e2e7051a2 | tar -x -C "$baseline"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$baseline/node_modules"
+          (cd "$baseline"; "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --noEmit) > "$RUNNER_TEMP/q-type-baseline.log" 2>&1 || true
+          ./node_modules/.bin/tsc --noEmit > "$RUNNER_TEMP/q-type-current.log" 2>&1 || true
+          cat "$RUNNER_TEMP/q-type-current.log"
+          # A fixed diagnostic may disappear; every newly emitted diagnostic is a failure.
+          LC_ALL=C sort "$RUNNER_TEMP/q-type-baseline.log" > "$RUNNER_TEMP/q-type-baseline.sorted"
+          LC_ALL=C sort "$RUNNER_TEMP/q-type-current.log" > "$RUNNER_TEMP/q-type-current.sorted"
+          LC_ALL=C comm -13 "$RUNNER_TEMP/q-type-baseline.sorted" "$RUNNER_TEMP/q-type-current.sorted" > "$RUNNER_TEMP/q-type-new.log"
+          cat "$RUNNER_TEMP/q-type-new.log"
+          test ! -s "$RUNNER_TEMP/q-type-new.log"
+          test ! -s "$RUNNER_TEMP/q-type-current.log"
+          echo "PASS: no new repository typecheck errors relative to the exact baseline"
+      - name: Typecheck physical connection code
+        run: ./node_modules/.bin/tsc --noEmit --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --module NodeNext --moduleResolution NodeNext --target ES2022 --lib ES2022,DOM --types node --allowImportingTsExtensions --skipLibCheck p2/shared/code/physical_connection_input.ts p2/shared/code/physical_connection_runtime.ts p2/shared/tests/physical_connection_input.test.ts p2/shared/tests/physical_connection_live.ts
+      - name: Test normalized inputs
+        run: node --experimental-transform-types --test p2/shared/tests/physical_connection_input.test.ts
+      - name: Retrieve Supabase official PostgreSQL root CA
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' 'https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt' -o "$RUNNER_TEMP/supabase-prod-ca-2021.crt"
+          openssl x509 -in "$RUNNER_TEMP/supabase-prod-ca-2021.crt" -noout -subject | grep -F 'Supabase Root 2021 CA'
+      - name: Verify Q.Secret and PostgreSQL native connection
+        run: node --experimental-transform-types p2/shared/tests/physical_connection_live.ts
+      - name: Live four-table owner-store commit, rollback and concurrency
+        run: |
+          set -o pipefail
+          node --experimental-transform-types p2/shared/tests/owner_store_live.ts write | tee "$RUNNER_TEMP/q-ownerstore-write.log"
+          grep -F 'LIVE_WP04_PASS:' "$RUNNER_TEMP/q-ownerstore-write.log"
+          grep -F 'LIVE_WP04_CANONICAL_PASS:' "$RUNNER_TEMP/q-ownerstore-write.log"
+      - name: Live independent-process recovery and material tamper
+        run: |
+          set -o pipefail
+          node --experimental-transform-types p2/shared/tests/owner_store_live.ts recover | tee "$RUNNER_TEMP/q-ownerstore-recover.log"
+          test "$(cat "$RUNNER_TEMP/q-ownerstore-write.log" "$RUNNER_TEMP/q-ownerstore-recover.log" | grep -c '^LIVE_OWNER_STORE_PASS:')" -eq 11
+          echo "WP07_DATABASE_PASS: 11/11 real PostgreSQL specialist scenarios"
+      - name: Compare existing repository regression with exact baseline
+        if: ${{ always() }}
+        run: |
+          set -e
+          baseline="$RUNNER_TEMP/q-p0-p4-baseline"
+          (cd "$baseline"; npm test) > "$RUNNER_TEMP/q-test-baseline.log" 2>&1 || true
+          npm test > "$RUNNER_TEMP/q-test-current.log" 2>&1 || true
+          grep -E '^# (tests|pass|fail|cancelled|skipped)' "$RUNNER_TEMP/q-test-baseline.log" | tail -5 || true
+          grep -E '^# (tests|pass|fail|cancelled|skipped)' "$RUNNER_TEMP/q-test-current.log" | tail -5 || true
+          sed -nE 's/^not ok [0-9]+ - (.*)/\1/p' "$RUNNER_TEMP/q-test-baseline.log" | sed "s|$baseline|REPO|g" | sort > "$RUNNER_TEMP/q-test-baseline-failures"
+          sed -nE 's/^not ok [0-9]+ - (.*)/\1/p' "$RUNNER_TEMP/q-test-current.log" | sed "s|$GITHUB_WORKSPACE|REPO|g" | sort > "$RUNNER_TEMP/q-test-current-failures"
+          # Preserve exact baseline comparison: no new failure names, no lower
+          # pass/test count, and no additional skipped/cancelled/todo tests.
+          LC_ALL=C sort -o "$RUNNER_TEMP/q-test-baseline-failures" "$RUNNER_TEMP/q-test-baseline-failures"
+          LC_ALL=C sort -o "$RUNNER_TEMP/q-test-current-failures" "$RUNNER_TEMP/q-test-current-failures"
+          LC_ALL=C comm -13 "$RUNNER_TEMP/q-test-baseline-failures" "$RUNNER_TEMP/q-test-current-failures" > "$RUNNER_TEMP/q-test-new-failures"
+          cat "$RUNNER_TEMP/q-test-new-failures"
+          awk '/^not ok /{show=1;n=0} show&&n++<22{print} /^ok /{show=0}' "$RUNNER_TEMP/q-test-current.log"
+          count() { awk -v k="$2" '$1=="#" && $2==k {v=$3} END{if(v=="") exit 1; print v}' "$1"; }
+          b="$RUNNER_TEMP/q-test-baseline.log"
+          c="$RUNNER_TEMP/q-test-current.log"
+          for metric in tests pass; do test "$(count "$c" "$metric")" -ge "$(count "$b" "$metric")"; done
+          for metric in fail cancelled skipped todo; do test "$(count "$c" "$metric")" -le "$(count "$b" "$metric")"; done
+          test ! -s "$RUNNER_TEMP/q-test-new-failures"
+          for metric in fail cancelled skipped todo; do test "$(count "$c" "$metric")" -eq 0; done
+          test ! -s "$RUNNER_TEMP/q-test-current-failures"
+          echo "PASS: zero repository test failures or loss of test coverage count relative to migration baseline"
+          # Print the actual TAP pass lines, not a manually assigned result.
+          while IFS= read -r scenario; do
+            grep -E '^ok [0-9]+ - ' "$c" | grep -F -- " - $scenario"
+          done <<'SCENARIOS'
+          G01 exact original hash cannot authorize a Decoder-substituted Operation or Interface
+          G01 Provider Surface Decoder may not replace a hashed original
+          G02 self-supplied variable catalog fails before creating Instance files
+          G03-A rejects nonexistent exact Owner node even with a self-consistent normalized view
+          G03-B public closure rejects real-ref syntax pointing to a nonexistent node
+          unresolved edge or scope drift blocks plan
+          G04 forged receipt never advances Saga state or verified cursor
+          G04 source-version rejection preserves verified cursor and creates no coordination receipt
+          G04 source-hash rejection preserves verified cursor and creates no coordination receipt
+          G04 wrong-subject rejection preserves verified cursor and creates no coordination receipt
+          G04 missing-authority rejection preserves verified cursor and creates no coordination receipt
+          G04 persisted-readback rejection preserves verified cursor and creates no coordination receipt
+          WP00 protected physical connection and PostgreSQL OwnerStore bytes match frozen 79fffc2b baseline
+          WP00 V0197 registered approved SPEC archive members match repository bytes
+          Registered V0140 declares exactly 53 paths and sixteen public operations
+          SCENARIOS
+          echo "WP07_REVERSE_SCENARIOS_PASS: all named rejection and protection cases ran and passed"

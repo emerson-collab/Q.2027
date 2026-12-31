@@ -1,0 +1,63 @@
+q_version: V0135
+q_stage: P0
+source_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135
+source_content_hash: sha256:666b6926f223c42f2ebc6ab68f6c12c0e60939638ba187531e444639ac9ca726
+source_blob_sha: cd390974538c385f3e1140554289060a416dda7f
+runtime_provider_contract:
+  per_process_composition:
+    runtime_provider: 1
+    runtime_pipeline: 1
+    hook_anchor: 1
+  persistence: NONE
+hook_contracts:
+  binding:
+    owner: consuming_stage
+    only_exact_active_bindings: true
+    empty_binding_set_allowed: true
+    provider_refs_must_equal_declaration: true
+    active_identity_immutable: true
+    in_place_retarget_forbidden: true
+    nonempty_decision_subset_within_hook_point: true
+    binding_set_refs_match_stage_extension: true
+    validate_and_freeze_per_invocation: true
+    p0_does_not_store_or_activate_bindings: true
+    enabled_rule_deterministic_and_fail_closed: true
+    m3_consumes_only_frozen_snapshot: true
+  hook_points:
+    before_process:
+      allowed_decisions:
+      - continue
+      - deny
+      - recompute
+      precedence:
+      - deny
+      - recompute
+      - continue
+      timeout_decision: deny
+    after_process:
+      allowed_decisions:
+      - continue
+      - recompute
+      precedence:
+      - recompute
+      - continue
+      timeout_decision: continue
+    on_error:
+      allowed_decisions:
+      - continue
+      precedence:
+      - continue
+      timeout_decision: continue
+  ordering:
+  - order_ascending
+  - consumer_id_ascending
+  - binding_id_ascending
+  sensitive_values_redacted: true
+  oversized_payload_rejected: true
+  reentry_and_patch_forbidden: true
+runtime_slot_contract:
+  entry_slot_ids:
+  - input
+  - runtime_context
+  return_slot_ids:
+  - runtime_result

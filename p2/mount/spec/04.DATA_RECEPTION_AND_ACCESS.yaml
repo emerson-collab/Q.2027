@@ -1,0 +1,1228 @@
+# P2 NEXT · 04.DATA_RECEPTION_AND_ACCESS
+mount_slot_catalog_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog
+purpose: 验证完整接收集合，并通过分类 Slot 提供消费结果。 独立核验、挂载和激活精确能力，完成接收域 P1 的依赖交接并签发执行后回执。
+module_id: data_reception_and_access
+mount_input_slots:
+  RECEIVED_TRIAD:
+    slot_ref: '#/mount_input_slots/RECEIVED_TRIAD'
+    from_slot_ref: 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml#/mount_duplex_slots/INBOUND_RECEIVED_SET
+    value_type: ReceivedTriadBundle
+  RECEIVED_CAPABILITY_PUBLICATION:
+    slot_ref: '#/mount_input_slots/RECEIVED_CAPABILITY_PUBLICATION'
+    from_slot_ref: 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml#/mount_duplex_slots/INBOUND_CAPABILITY_PUBLICATION
+    value_type: ReceivedCapabilityPublication
+mount_output_slots:
+  STATIC:
+    slot_ref: '#/mount_output_slots/STATIC'
+    value_type: DataConsumptionBinding
+    category_value_selector: STATIC
+    value_presence: ONLY_WHEN_CATEGORY_CONSUMED
+    to_mount_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/STATIC
+    value_source_ref: '#/function_semantics/consume_verified_set/returns/data_bindings'
+  DYNAMIC:
+    slot_ref: '#/mount_output_slots/DYNAMIC'
+    value_type: DataConsumptionBinding
+    category_value_selector: DYNAMIC
+    value_presence: ONLY_WHEN_CATEGORY_CONSUMED
+    to_mount_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/DYNAMIC
+    value_source_ref: '#/function_semantics/consume_verified_set/returns/data_bindings'
+  RUNTIME:
+    slot_ref: '#/mount_output_slots/RUNTIME'
+    value_type: DataConsumptionBinding
+    category_value_selector: RUNTIME
+    value_presence: ONLY_WHEN_CATEGORY_CONSUMED
+    to_mount_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/RUNTIME
+    value_source_ref: '#/function_semantics/consume_verified_set/returns/data_bindings'
+  CAPABILITY:
+    slot_ref: '#/mount_output_slots/CAPABILITY'
+    direction: OUTPUT
+    value_type: ActiveMountMemberBinding
+    to_mount_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/CAPABILITY
+    value_source_ref: '#/function_semantics/realize_dependency/returns/result'
+    value_presence: ONLY_FOR_EXACT_ACTIVE_MEMBER_AND_VERIFIED_RECEIVING_P1_HANDOFF
+receiver_mount_contract:
+  consume_mount_slot_refs:
+  - Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/STATIC
+  - Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/DYNAMIC
+  - Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/RUNTIME
+category_handlers:
+  STATIC: '#/operations/consume_static_data'
+  DYNAMIC: '#/operations/consume_dynamic_data'
+  RUNTIME: '#/operations/consume_runtime_data'
+operations:
+  consume_static_data:
+    implementation_ref: src/p2/data_reception_and_access/consume_static_data/handler.ts#handler
+    parameters:
+      request:
+        type: P2OperationRequest
+        source: EXPLICIT_INPUT
+      dependencies:
+        type: DataConsumptionDependencies
+        source: EXPLICIT_INPUT
+      consume_mount_bindings:
+        type: ResolvedCategoryConsumeBindings
+        source_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/STATIC
+    returns:
+      response:
+        type: P2OperationResponse
+        fields:
+          runtime_result:
+            data_consumption_binding: DataConsumptionBinding
+            result_kind: DATA_CONSUMPTION_BINDING
+    execution:
+      input_bindings:
+      - '#/operations/consume_static_data/parameters/request'
+      - '#/operations/consume_static_data/parameters/dependencies'
+      - '#/operations/consume_static_data/parameters/consume_mount_bindings'
+      ordered_business_steps:
+      - order: 1
+        function_ref: src/p2/data_reception_and_access/consume_static_data/handler.ts#handler
+        on_failure: NO_SUCCESSFUL_CONSUMPTION_BINDING
+      output_bindings:
+      - '#/operations/consume_static_data/returns/response'
+  consume_dynamic_data:
+    implementation_ref: src/p2/data_reception_and_access/consume_dynamic_data/handler.ts#handler
+    parameters:
+      request:
+        type: P2OperationRequest
+        source: EXPLICIT_INPUT
+      dependencies:
+        type: DataConsumptionDependencies
+        source: EXPLICIT_INPUT
+      consume_mount_bindings:
+        type: ResolvedCategoryConsumeBindings
+        source_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/DYNAMIC
+    returns:
+      response:
+        type: P2OperationResponse
+        fields:
+          runtime_result:
+            data_consumption_binding: DataConsumptionBinding
+            result_kind: DATA_CONSUMPTION_BINDING
+    execution:
+      input_bindings:
+      - '#/operations/consume_dynamic_data/parameters/request'
+      - '#/operations/consume_dynamic_data/parameters/dependencies'
+      - '#/operations/consume_dynamic_data/parameters/consume_mount_bindings'
+      ordered_business_steps:
+      - order: 1
+        function_ref: src/p2/data_reception_and_access/consume_dynamic_data/handler.ts#handler
+        on_failure: NO_SUCCESSFUL_CONSUMPTION_BINDING
+      output_bindings:
+      - '#/operations/consume_dynamic_data/returns/response'
+  consume_runtime_data:
+    implementation_ref: src/p2/data_reception_and_access/consume_runtime_data/handler.ts#handler
+    parameters:
+      request:
+        type: P2OperationRequest
+        source: EXPLICIT_INPUT
+      dependencies:
+        type: DataConsumptionDependencies
+        source: EXPLICIT_INPUT
+      consume_mount_bindings:
+        type: ResolvedCategoryConsumeBindings
+        source_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/RUNTIME
+    returns:
+      response:
+        type: P2OperationResponse
+        fields:
+          runtime_result:
+            data_consumption_binding: DataConsumptionBinding
+            result_kind: DATA_CONSUMPTION_BINDING
+    execution:
+      input_bindings:
+      - '#/operations/consume_runtime_data/parameters/request'
+      - '#/operations/consume_runtime_data/parameters/dependencies'
+      - '#/operations/consume_runtime_data/parameters/consume_mount_bindings'
+      ordered_business_steps:
+      - order: 1
+        function_ref: src/p2/data_reception_and_access/consume_runtime_data/handler.ts#handler
+        on_failure: NO_SUCCESSFUL_CONSUMPTION_BINDING
+      output_bindings:
+      - '#/operations/consume_runtime_data/returns/response'
+  receive_data_set:
+    implementation_ref: src/p2/data_reception_and_access/receive_data_set/handler.ts#handler
+    parameters:
+      request:
+        type: ReceiveDataSetRequest
+        source: CALL_INPUT
+        request_member_bindings:
+          expected_peer: '#/function_semantics/verify_complete_set/parameters/expected_peer'
+          store: '#/function_semantics/activate_verified_set/parameters/store'
+          consumption_inputs: '#/function_semantics/consume_verified_set/parameters/consumption_inputs'
+      consume_mount_bindings:
+        type: ResolvedDataMountConsumeSlotSet
+        source_slot_group_ref: '#/receiver_mount_contract/consume_mount_slot_refs'
+    returns:
+      active_set_ref:
+        type: ReceivingActiveTriadRef
+        source_ref: '#/function_semantics/activate_verified_set/returns/active_set_ref'
+      data_bindings:
+        type: DataConsumptionBindingByCategory
+        source_ref: '#/function_semantics/consume_verified_set/returns/data_bindings'
+    execution:
+      ordered_business_steps:
+      - order: 1
+        function_ref: '#/function_semantics/verify_complete_set'
+        input_bindings:
+        - '#/mount_input_slots/RECEIVED_TRIAD'
+        - '#/function_semantics/verify_complete_set/parameters/expected_peer'
+        output_bindings:
+        - '#/function_semantics/verify_complete_set/returns/verified_set'
+        on_failure: KEEP_PREVIOUS_ACTIVE_SET
+      - order: 2
+        function_ref: '#/function_semantics/activate_verified_set'
+        input_bindings:
+        - '#/function_semantics/verify_complete_set/returns/verified_set'
+        - '#/function_semantics/activate_verified_set/parameters/store'
+        output_bindings:
+        - '#/function_semantics/activate_verified_set/returns/active_set_ref'
+        on_failure: KEEP_PREVIOUS_ACTIVE_SET
+      - order: 3
+        function_ref: '#/function_semantics/consume_verified_set'
+        input_bindings:
+        - '#/function_semantics/activate_verified_set/returns/active_set_ref'
+        - '#/function_semantics/consume_verified_set/parameters/consumption_inputs'
+        - '#/function_semantics/consume_verified_set/parameters/consume_mount_bindings'
+        - '#/function_semantics/consume_verified_set/parameters/category_handlers'
+        output_bindings:
+        - '#/function_semantics/consume_verified_set/returns/data_bindings'
+        on_failure: NO_CONSUMPTION_RETURN
+      output_bindings:
+      - '#/operations/receive_data_set/returns/active_set_ref'
+      - '#/operations/receive_data_set/returns/data_bindings'
+    failure_semantics: 验证或激活失败保留旧集合；消费失败不返回数据绑定，已激活集合不回滚。
+  consume_publication:
+    parameters:
+      publication:
+        type: ReceivedCapabilityPublication
+        source_slot_ref: '#/mount_input_slots/RECEIVED_CAPABILITY_PUBLICATION'
+      owner_governance:
+        type: ExactReceivingOwnerMountPolicy
+        source: EXACT_GOVERNED_INPUT
+    returns:
+      result:
+        type: ExactInactiveMountReadback
+        source_ref: '#/function_semantics/consume_publication/returns/result'
+    execution:
+      function_ref: '#/function_semantics/consume_publication'
+    contract_ref: '#/capability_consumption_contract'
+  create_mount_set:
+    parameters:
+      members:
+        type: ExactRetainedMountIdentities
+        source: EXACT_GOVERNED_INPUT
+      owner_governance:
+        type: ExactReceivingOwnerMountPolicy
+        source: EXACT_GOVERNED_INPUT
+    returns:
+      result:
+        type: ExactInactiveMountSetReadback
+        source_ref: '#/function_semantics/create_mount_set/returns/result'
+    execution:
+      function_ref: '#/function_semantics/create_mount_set'
+    contract_ref: '#/durable_mount_persistence_contract/mount_set_contract'
+  activate_mount_set:
+    parameters:
+      target:
+        type: ExactRetainedMountSetOrSingletonRequest
+        source: EXACT_GOVERNED_INPUT
+      owner_governance:
+        type: ExactReceivingOwnerMountPolicy
+        source: EXACT_GOVERNED_INPUT
+    returns:
+      result:
+        type: ExactActiveMountSetPointerReadback
+        source_ref: '#/function_semantics/activate_mount_set/returns/result'
+    execution:
+      function_ref: '#/function_semantics/activate_mount_set'
+    contract_ref: '#/durable_mount_persistence_contract'
+  rollback_mount:
+    parameters:
+      retained_target:
+        type: ExactRetainedMountSetIdentity
+        source: EXACT_GOVERNED_INPUT
+      owner_governance:
+        type: ExactReceivingOwnerRollbackAuthorization
+        source: EXACT_GOVERNED_INPUT
+    returns:
+      result:
+        type: ExactActiveMountSetPointerReadback
+        source_ref: '#/function_semantics/rollback_mount/returns/result'
+    execution:
+      function_ref: '#/function_semantics/rollback_mount'
+    contract_ref: '#/durable_mount_persistence_contract/rollback_boundary'
+  realize_dependency:
+    parameters:
+      declared_dependency:
+        type: ExactReceivingP1DeclaredDependency
+        source: EXACT_GOVERNED_INPUT
+      active_pointer:
+        type: ExactActiveMountSetPointerReadback
+        source: EXACT_GOVERNED_INPUT
+      consume_edges:
+        type: ValidatedCapabilityConsumeEdges
+        source: M01_EXACT_CONSUME_BINDINGS
+    returns:
+      result:
+        type: ActiveMountMemberBinding
+        source_ref: '#/function_semantics/realize_dependency/returns/result'
+      execution_handoff:
+        type: VerifiedReceivingP1ExecutionHandoff
+        source_ref: '#/function_semantics/realize_dependency/returns/execution_handoff'
+    execution:
+      function_ref: '#/function_semantics/realize_dependency'
+    contract_ref: '#/pre_execution_handoff_contract'
+function_semantics:
+  verify_complete_set:
+    parameters:
+      received_triad:
+        type: ReceivedTriadBundle
+        source_slot_ref: '#/mount_input_slots/RECEIVED_TRIAD'
+      expected_peer:
+        type: EndpointRef
+        source: EXPLICIT_INPUT
+    returns:
+      verified_set:
+        type: VerifiedTriadSet
+        source_ref: '#/function_semantics/verify_complete_set/variables/verified_set'
+    variables:
+      verified_files:
+        type: VerifiedFileSet
+        producer_step_ref: '#/function_semantics/verify_complete_set/execution/ordered_business_steps/0'
+      verified_set_hash:
+        type: Sha256Digest
+        producer_step_ref: '#/function_semantics/verify_complete_set/execution/ordered_business_steps/1'
+      verified_set:
+        type: VerifiedTriadSet
+        producer_step_ref: '#/function_semantics/verify_complete_set/execution/ordered_business_steps/2'
+    preconditions:
+    - 收到同一来源、同一集合的完整三文件。
+    execution:
+      input_bindings:
+      - '#/function_semantics/verify_complete_set/parameters/received_triad'
+      - '#/function_semantics/verify_complete_set/parameters/expected_peer'
+      ordered_business_steps:
+      - order: 1
+        action: VERIFY_SOURCE_AND_THREE_FILE_CATEGORY_SET
+        input_bindings:
+        - '#/function_semantics/verify_complete_set/parameters/received_triad'
+        - '#/function_semantics/verify_complete_set/parameters/expected_peer'
+        output_bindings:
+        - '#/function_semantics/verify_complete_set/variables/verified_files'
+        on_failure: REJECT_ENTIRE_SET
+      - order: 2
+        action: RECOMPUTE_EXACT_ORDERED_SET_HASH
+        input_bindings:
+        - '#/function_semantics/verify_complete_set/variables/verified_files'
+        output_bindings:
+        - '#/function_semantics/verify_complete_set/variables/verified_set_hash'
+        on_failure: REJECT_ENTIRE_SET
+      - order: 3
+        action: VERIFY_ONE_COMPLETE_SOURCE_GENERATION
+        input_bindings:
+        - '#/function_semantics/verify_complete_set/variables/verified_set_hash'
+        - '#/function_semantics/verify_complete_set/parameters/received_triad'
+        output_bindings:
+        - '#/function_semantics/verify_complete_set/variables/verified_set'
+        on_failure: REJECT_ENTIRE_SET
+      output_bindings:
+      - '#/function_semantics/verify_complete_set/returns/verified_set'
+    failure_semantics: 验证失败不产生 verified_set，当前集合不变。
+    source_commit_definition_ref: '#/data_commit_verification'
+  activate_verified_set:
+    parameters:
+      verified_set:
+        type: VerifiedTriadSet
+        source_ref: '#/function_semantics/verify_complete_set/returns/verified_set'
+      store:
+        type: ReceivingLocalSetStore
+        source: EXPLICIT_INPUT
+    variables:
+      retained_set:
+        type: RetainedVerifiedTriad
+        producer_step_ref: '#/function_semantics/activate_verified_set/execution/ordered_business_steps/0'
+      active_set_ref:
+        type: ReceivingActiveTriadRef
+        producer_step_ref: '#/function_semantics/activate_verified_set/execution/ordered_business_steps/1'
+    returns:
+      active_set_ref:
+        type: ReceivingActiveTriadRef
+        source_ref: '#/function_semantics/activate_verified_set/variables/active_set_ref'
+    execution:
+      input_bindings:
+      - '#/function_semantics/activate_verified_set/parameters/verified_set'
+      - '#/function_semantics/activate_verified_set/parameters/store'
+      ordered_business_steps:
+      - order: 1
+        action: STORE_AND_READBACK_COMPLETE_SET
+        input_bindings:
+        - '#/function_semantics/activate_verified_set/parameters/verified_set'
+        - '#/function_semantics/activate_verified_set/parameters/store'
+        output_bindings:
+        - '#/function_semantics/activate_verified_set/variables/retained_set'
+        on_failure: KEEP_PREVIOUS_ACTIVE_SET
+      - order: 2
+        action: ACTIVATE_COMPLETE_SET
+        input_bindings:
+        - '#/function_semantics/activate_verified_set/variables/retained_set'
+        - '#/function_semantics/activate_verified_set/parameters/store'
+        output_bindings:
+        - '#/function_semantics/activate_verified_set/variables/active_set_ref'
+        on_failure: KEEP_PREVIOUS_ACTIVE_SET
+      output_bindings:
+      - '#/function_semantics/activate_verified_set/returns/active_set_ref'
+    failure_semantics: 存储回读或切换失败，保留旧 active_set_ref。
+  consume_verified_set:
+    parameters:
+      active_set_ref:
+        type: ReceivingActiveTriadRef
+        source_ref: '#/function_semantics/activate_verified_set/returns/active_set_ref'
+      consumption_inputs:
+        type: PerCategoryConsumptionInputs
+        source: EXPLICIT_INPUT
+        operation_parameters:
+        - request
+        - dependencies
+      consume_mount_bindings:
+        type: ResolvedDataMountConsumeSlotSet
+        source_slot_group_ref: '#/receiver_mount_contract/consume_mount_slot_refs'
+      category_handlers:
+        source_ref: '#/category_handlers'
+    returns:
+      data_bindings:
+        type: DataConsumptionBindingByCategory
+        source_ref: '#/function_semantics/consume_verified_set/variables/data_bindings'
+    variables:
+      data_bindings:
+        type: DataConsumptionBindingByCategory
+        producer_step_ref: '#/function_semantics/consume_verified_set/execution/ordered_business_steps/0'
+    preconditions:
+    - Use only the activated complete set; empty categories produce no material.
+    execution:
+      input_bindings:
+      - '#/function_semantics/consume_verified_set/parameters/active_set_ref'
+      - '#/function_semantics/consume_verified_set/parameters/consumption_inputs'
+      - '#/function_semantics/consume_verified_set/parameters/consume_mount_bindings'
+      - '#/function_semantics/consume_verified_set/parameters/category_handlers'
+      ordered_business_steps:
+      - order: 1
+        action: DISPATCH_ONLY_EXISTING_CATEGORY_CONSUMERS
+        output_bindings:
+        - '#/function_semantics/consume_verified_set/variables/data_bindings'
+        on_failure: NO_SUCCESSFUL_CONSUMPTION_BINDING
+      output_bindings:
+      - '#/function_semantics/consume_verified_set/returns/data_bindings'
+    failure_semantics: 分类消费失败不返回 data_bindings，已激活集合不回滚。
+  consume_publication:
+    variables:
+      verified_publication:
+        producer_step_ref: '#/function_semantics/consume_publication/execution/ordered_business_steps/0'
+      resolver_state:
+        producer_step_ref: '#/function_semantics/consume_publication/execution/ordered_business_steps/1'
+      inactive_mount:
+        producer_step_ref: '#/function_semantics/consume_publication/execution/ordered_business_steps/2'
+    returns:
+      result:
+        type: ExactInactiveMountReadback
+        source_ref: '#/function_semantics/consume_publication/variables/inactive_mount'
+    execution:
+      input_bindings:
+      - '#/operations/consume_publication/parameters/publication'
+      - '#/operations/consume_publication/parameters/owner_governance'
+      ordered_business_steps:
+      - order: 1
+        action: 校验来自 M03 的精确 publication、authority、闭包、请求及接收域 mount policy
+        input_bindings:
+        - '#/operations/consume_publication/parameters/publication'
+        - '#/operations/consume_publication/parameters/owner_governance'
+        output_bindings:
+        - '#/function_semantics/consume_publication/variables/verified_publication'
+        on_failure: NO_VERIFIED_INACTIVE_MOUNT
+      - order: 2
+        action: 定位并取精确材料、核验 artifact hash 与 entry symbol，形成 P2.Consumer 验证后的 resolver_state
+        input_bindings:
+        - '#/operations/consume_publication/parameters/publication'
+        - '#/operations/consume_publication/parameters/owner_governance'
+        - '#/function_semantics/consume_publication/variables/verified_publication'
+        output_bindings:
+        - '#/function_semantics/consume_publication/variables/resolver_state'
+        on_failure: NO_VERIFIED_INACTIVE_MOUNT
+      - order: 3
+        action: create_mount 内部步骤：按原身份规则持久化每 Provider Capability 一个 INACTIVE mount 并精确读回
+        input_bindings:
+        - '#/operations/consume_publication/parameters/publication'
+        - '#/operations/consume_publication/parameters/owner_governance'
+        - '#/function_semantics/consume_publication/variables/verified_publication'
+        - '#/function_semantics/consume_publication/variables/resolver_state'
+        output_bindings:
+        - '#/function_semantics/consume_publication/variables/inactive_mount'
+        on_failure: NO_VERIFIED_INACTIVE_MOUNT
+      output_bindings:
+      - '#/function_semantics/consume_publication/returns/result'
+    wire_definition_ref: '#/publication_decode_and_verify'
+  create_mount_set:
+    variables:
+      canonical_members:
+        producer_step_ref: '#/function_semantics/create_mount_set/execution/ordered_business_steps/0'
+      inactive_mount_set:
+        producer_step_ref: '#/function_semantics/create_mount_set/execution/ordered_business_steps/1'
+    returns:
+      result:
+        type: ExactInactiveMountSetReadback
+        source_ref: '#/function_semantics/create_mount_set/variables/inactive_mount_set'
+    execution:
+      input_bindings:
+      - '#/operations/create_mount_set/parameters/members'
+      - '#/operations/create_mount_set/parameters/owner_governance'
+      ordered_business_steps:
+      - order: 1
+        action: 在同一接收域解析精确留存成员，至少一个、Capability 唯一，排序按 Capability Contract ref、再 mount_hash
+        input_bindings:
+        - '#/operations/create_mount_set/parameters/members'
+        - '#/operations/create_mount_set/parameters/owner_governance'
+        output_bindings:
+        - '#/function_semantics/create_mount_set/variables/canonical_members'
+        on_failure: NO_VERIFIED_INACTIVE_MOUNT_SET
+      - order: 2
+        action: 按原 mount_set_hash 算法计算并提交 immutable INACTIVE set，精确回读
+        input_bindings:
+        - '#/operations/create_mount_set/parameters/members'
+        - '#/operations/create_mount_set/parameters/owner_governance'
+        - '#/function_semantics/create_mount_set/variables/canonical_members'
+        output_bindings:
+        - '#/function_semantics/create_mount_set/variables/inactive_mount_set'
+        on_failure: NO_VERIFIED_INACTIVE_MOUNT_SET
+      output_bindings:
+      - '#/function_semantics/create_mount_set/returns/result'
+  activate_mount_set:
+    variables:
+      authorized_selection:
+        producer_step_ref: '#/function_semantics/activate_mount_set/execution/ordered_business_steps/0'
+      verified_set:
+        producer_step_ref: '#/function_semantics/activate_mount_set/execution/ordered_business_steps/1'
+      active_pointer:
+        producer_step_ref: '#/function_semantics/activate_mount_set/execution/ordered_business_steps/2'
+    returns:
+      result:
+        type: ExactActiveMountSetPointerReadback
+        source_ref: '#/function_semantics/activate_mount_set/variables/active_pointer'
+    execution:
+      input_bindings:
+      - '#/operations/activate_mount_set/parameters/target'
+      - '#/operations/activate_mount_set/parameters/owner_governance'
+      ordered_business_steps:
+      - order: 1
+        action: 验证治理授权及唯一形态：显式精确 mount set 或 SINGLETON_MOUNT_SET_SHORTHAND 的精确 mount
+        input_bindings:
+        - '#/operations/activate_mount_set/parameters/target'
+        - '#/operations/activate_mount_set/parameters/owner_governance'
+        output_bindings:
+        - '#/function_semantics/activate_mount_set/variables/authorized_selection'
+        on_failure: NO_VERIFIED_ACTIVE_POINTER
+      - order: 2
+        action: 精确读回 retained set 或单成员 mount；验证所有成员、resolver_state 及实施材料，短式先按原算法构造并精确读回单成员 set
+        input_bindings:
+        - '#/operations/activate_mount_set/parameters/target'
+        - '#/operations/activate_mount_set/parameters/owner_governance'
+        - '#/function_semantics/activate_mount_set/variables/authorized_selection'
+        output_bindings:
+        - '#/function_semantics/activate_mount_set/variables/verified_set'
+        on_failure: NO_VERIFIED_ACTIVE_POINTER
+      - order: 3
+        action: 最后原子切换 receiving_domain_ref 的 ACTIVE_MOUNT_SET_POINTER；精确读回，保留前一组和成员；切换前失败保留旧指针
+        input_bindings:
+        - '#/operations/activate_mount_set/parameters/target'
+        - '#/operations/activate_mount_set/parameters/owner_governance'
+        - '#/function_semantics/activate_mount_set/variables/authorized_selection'
+        - '#/function_semantics/activate_mount_set/variables/verified_set'
+        output_bindings:
+        - '#/function_semantics/activate_mount_set/variables/active_pointer'
+        on_failure: NO_VERIFIED_ACTIVE_POINTER
+      output_bindings:
+      - '#/function_semantics/activate_mount_set/returns/result'
+  rollback_mount:
+    variables:
+      verified_rollback_target:
+        producer_step_ref: '#/function_semantics/rollback_mount/execution/ordered_business_steps/0'
+      active_pointer:
+        producer_step_ref: '#/function_semantics/rollback_mount/execution/ordered_business_steps/1'
+    returns:
+      result:
+        type: ExactActiveMountSetPointerReadback
+        source_ref: '#/function_semantics/rollback_mount/variables/active_pointer'
+    execution:
+      input_bindings:
+      - '#/operations/rollback_mount/parameters/retained_target'
+      - '#/operations/rollback_mount/parameters/owner_governance'
+      ordered_business_steps:
+      - order: 1
+        action: 按接收 owner 明确授权查验同域精确留存目标和当前 pointer，校验所有留存成员、resolver_state 与材料
+        input_bindings:
+        - '#/operations/rollback_mount/parameters/retained_target'
+        - '#/operations/rollback_mount/parameters/owner_governance'
+        output_bindings:
+        - '#/function_semantics/rollback_mount/variables/verified_rollback_target'
+        on_failure: NO_VERIFIED_ROLLBACK
+      - order: 2
+        action: 复用 ACTIVE_MOUNT_SET_POINTER 最后原子切换与精确读回边界；保留记录，切换前失败保留旧指针；后续 Operation-use 按恢复后的 set 重核
+        input_bindings:
+        - '#/operations/rollback_mount/parameters/retained_target'
+        - '#/operations/rollback_mount/parameters/owner_governance'
+        - '#/function_semantics/rollback_mount/variables/verified_rollback_target'
+        output_bindings:
+        - '#/function_semantics/rollback_mount/variables/active_pointer'
+        on_failure: NO_VERIFIED_ROLLBACK
+      output_bindings:
+      - '#/function_semantics/rollback_mount/returns/result'
+  realize_dependency:
+    variables:
+      verified_provider_binding:
+        producer_step_ref: '#/function_semantics/realize_dependency/execution/ordered_business_steps/0'
+      verified_durable_dependency:
+        producer_step_ref: '#/function_semantics/realize_dependency/execution/ordered_business_steps/1'
+      active_member_handoff:
+        producer_step_ref: '#/function_semantics/realize_dependency/execution/ordered_business_steps/2'
+        type: VerifiedReceivingP1ExecutionHandoff
+      active_member_binding:
+        type: ActiveMountMemberBinding
+        producer_step_ref: '#/function_semantics/realize_dependency/execution/ordered_business_steps/2'
+        projection_source_ref: '#/function_semantics/realize_dependency/variables/active_member_handoff'
+    returns:
+      result:
+        type: ActiveMountMemberBinding
+        source_ref: '#/function_semantics/realize_dependency/variables/active_member_binding'
+        target_slot_ref: '#/mount_output_slots/CAPABILITY'
+      execution_handoff:
+        type: VerifiedReceivingP1ExecutionHandoff
+        source_ref: '#/function_semantics/realize_dependency/variables/active_member_handoff'
+    execution:
+      input_bindings:
+      - '#/operations/realize_dependency/parameters/declared_dependency'
+      - '#/operations/realize_dependency/parameters/active_pointer'
+      - '#/operations/realize_dependency/parameters/consume_edges'
+      ordered_business_steps:
+      - order: 1
+        action: 读取并核对接收域当前 ACTIVE set、唯一 exact provider member、exact receiving P1 owner/Operation/local dependency、Q Interface
+          与 resolver_state
+        input_bindings:
+        - '#/operations/realize_dependency/parameters/declared_dependency'
+        - '#/operations/realize_dependency/parameters/active_pointer'
+        - '#/operations/realize_dependency/parameters/consume_edges'
+        output_bindings:
+        - '#/function_semantics/realize_dependency/variables/verified_provider_binding'
+        on_failure: NO_ELIGIBLE_HANDOFF
+      - order: 2
+        action: "在接收域按 #/durable_mount_persistence_contract/dependency_realization_commit/durable_key_fields 持久写入 immutable dependency_realization_binding，按 exact key 回读并重算 binding_hash"
+        input_bindings:
+        - '#/operations/realize_dependency/parameters/declared_dependency'
+        - '#/operations/realize_dependency/parameters/active_pointer'
+        - '#/operations/realize_dependency/parameters/consume_edges'
+        - '#/function_semantics/realize_dependency/variables/verified_provider_binding'
+        output_bindings:
+        - '#/function_semantics/realize_dependency/variables/verified_durable_dependency'
+        on_failure: NO_ELIGIBLE_HANDOFF
+      - order: 3
+        action: bind_operation_use 内部后段：只从回读后已验的依赖解析 exact receiving Operation-use；核验同一 ACTIVE set，形成两个绑定均验证的执行前交接
+        input_bindings:
+        - '#/operations/realize_dependency/parameters/declared_dependency'
+        - '#/operations/realize_dependency/parameters/active_pointer'
+        - '#/operations/realize_dependency/parameters/consume_edges'
+        - '#/function_semantics/realize_dependency/variables/verified_provider_binding'
+        - '#/function_semantics/realize_dependency/variables/verified_durable_dependency'
+        output_bindings:
+        - '#/function_semantics/realize_dependency/variables/active_member_handoff'
+        - '#/function_semantics/realize_dependency/variables/active_member_binding'
+        on_failure: NO_ELIGIBLE_HANDOFF
+      output_bindings:
+      - '#/function_semantics/realize_dependency/returns/result'
+      - '#/function_semantics/realize_dependency/returns/execution_handoff'
+  issue_mounted_execution_receipt:
+    variables:
+      verified_facts:
+        producer_step_ref: '#/function_semantics/issue_mounted_execution_receipt/execution/ordered_business_steps/0'
+      issued_receipt:
+        producer_step_ref: '#/function_semantics/issue_mounted_execution_receipt/execution/ordered_business_steps/1'
+    returns:
+      result:
+        type: MountedExecutionReceipt
+        source_ref: '#/function_semantics/issue_mounted_execution_receipt/variables/issued_receipt'
+    execution:
+      input_bindings:
+      - '#/internal_functions/issue_mounted_execution_receipt/parameters/handoff'
+      - '#/internal_functions/issue_mounted_execution_receipt/parameters/facts'
+      ordered_business_steps:
+      - order: 1
+        action: 校验 response 执行事实与 exact P1 Operation、交接、双依赖绑定、执行时 set/member、接口与 resolver、请求与本地 P0 返回一致
+        input_bindings:
+        - '#/internal_functions/issue_mounted_execution_receipt/parameters/handoff'
+        - '#/internal_functions/issue_mounted_execution_receipt/parameters/facts'
+        output_bindings:
+        - '#/function_semantics/issue_mounted_execution_receipt/variables/verified_facts'
+        on_failure: NO_EXECUTION_RECEIPT
+      - order: 2
+        action: 依原字段及来源形成 canonical payload，重算 SHA-256 与原 URN；以 P2.Consumer 签发不可变回执
+        input_bindings:
+        - '#/internal_functions/issue_mounted_execution_receipt/parameters/handoff'
+        - '#/internal_functions/issue_mounted_execution_receipt/parameters/facts'
+        - '#/function_semantics/issue_mounted_execution_receipt/variables/verified_facts'
+        output_bindings:
+        - '#/function_semantics/issue_mounted_execution_receipt/variables/issued_receipt'
+        on_failure: NO_EXECUTION_RECEIPT
+      output_bindings:
+      - '#/function_semantics/issue_mounted_execution_receipt/returns/result'
+fixed_rules:
+  verified_set_activation:
+    rule_id: P2-DRA-001
+    rule_version: V0002
+    sequence: 1
+    predicate:
+      type: p2_receive_verify_and_activate
+      params:
+        sources:
+        - '#/mount_input_slots'
+        - '#/operations/receive_data_set/parameters/request'
+        - '#/operations/receive_data_set/execution'
+        - '#/function_semantics/verify_complete_set/parameters/received_triad'
+        - '#/function_semantics/activate_verified_set/parameters/store'
+        - '#/data_commit_verification'
+        function_refs:
+        - '#/function_semantics/verify_complete_set'
+        - '#/function_semantics/activate_verified_set'
+        - '#/operations/receive_data_set'
+        variable_refs:
+        - '#/function_semantics/verify_complete_set/variables/verified_files'
+        - '#/function_semantics/verify_complete_set/variables/verified_set_hash'
+        - '#/function_semantics/verify_complete_set/variables/verified_set'
+        - '#/function_semantics/verify_complete_set/returns/verified_set'
+        - '#/function_semantics/activate_verified_set/variables/retained_set'
+        - '#/function_semantics/activate_verified_set/variables/active_set_ref'
+        - '#/function_semantics/activate_verified_set/returns/active_set_ref'
+        - '#/operations/receive_data_set/returns/active_set_ref'
+        condition: 完整集合校验与回读后执行最后切换，失败不替换当前集合。
+        checks:
+          received_triad_from_declared_slot: true
+          exactly_three_files_one_source_set: true
+          verified_files_match_received_bytes_and_categories: true
+          verified_set_hash_matches_source_commit: true
+          retained_set_written_and_readback_before_switch: true
+          verify_or_activation_failure_preserves_previous_active_set: true
+          receiver_verifies_authoritative_peer_commit_and_same_generation: true
+          received_exact_wire_bytes_and_ordered_tuple_hash_match_commit_evidence: true
+  category_consumption:
+    rule_id: P2-DRA-002
+    rule_version: V0001
+    sequence: 2
+    predicate:
+      type: p2_category_consumption
+      params:
+        sources:
+        - '#/mount_slot_catalog_ref'
+        - '#/category_handlers'
+        - '#/mount_output_slots'
+        - '#/receiver_mount_contract'
+        - '#/operations/receive_data_set/parameters/consume_mount_bindings'
+        - '#/function_semantics/consume_verified_set/parameters/category_handlers'
+        - '#/function_semantics/consume_verified_set/parameters/consumption_inputs'
+        - '#/function_semantics/consume_verified_set/parameters/active_set_ref'
+        function_refs:
+        - '#/function_semantics/consume_verified_set'
+        - '#/operations/consume_static_data'
+        - '#/operations/consume_dynamic_data'
+        - '#/operations/consume_runtime_data'
+        - '#/operations/receive_data_set'
+        variable_refs:
+        - '#/operations/consume_static_data/returns/response/fields/runtime_result/data_consumption_binding'
+        - '#/operations/consume_static_data/returns/response'
+        - '#/operations/consume_dynamic_data/returns/response/fields/runtime_result/data_consumption_binding'
+        - '#/operations/consume_dynamic_data/returns/response'
+        - '#/operations/consume_runtime_data/returns/response/fields/runtime_result/data_consumption_binding'
+        - '#/operations/consume_runtime_data/returns/response'
+        - '#/function_semantics/consume_verified_set/variables/data_bindings'
+        - '#/function_semantics/consume_verified_set/returns/data_bindings'
+        - '#/operations/receive_data_set/returns/data_bindings'
+        condition: 已激活集合由三个分类 Operation 消费，结果分别送往对应的 MOUNT 输出 Slot。
+        checks:
+          each_consumer_request_category_matches_selected_material: true
+          each_category_binding_equals_its_operation_response: true
+          only_existing_category_consumer_handlers_execute: true
+          data_bindings_derived_from_active_set_and_exact_mount_slots: true
+          category_handler_refs_match_declared_operations: true
+          per_category_inputs_use_active_set_and_mount_bindings: true
+          category_operation_request_and_dependencies_match_consumption_inputs: true
+          category_output_slot_value_matches_data_bindings: true
+          empty_categories_do_not_synthesize_material: true
+          runtime_consumption_does_not_invoke_p0: true
+          consumption_failure_does_not_rollback_active_set: true
+capability_consumption_contract:
+  resolver_contract:
+    resolver_owner: P2.Consumer
+    resolution_phase: consume_publication_before_create_mount
+    verified_artifact_bytes_required_before_resolver_state_active: true
+    resolver_state_required_fields:
+    - publication_hash
+    - implementation_artifact_ref
+    - implementation_artifact_hash
+    - entry_symbol_ref
+    - local_material_binding_ref
+    - binding_hash
+    - verified
+    implementation_artifact_ref_source: publication.publication_artifact_binding.artifact_ref
+    implementation_artifact_hash_source: publication.publication_artifact_binding.content_hash
+    entry_symbol_ref_source: publication.publication_artifact_binding.entry_symbol_ref
+    local_material_binding_ref: receiving-runtime-local materialization binding produced only after exact artifact hash verification
+    local_material_binding_ref_is_runtime_local_not_provider_business_identity: true
+    binding_hash_algorithm: sha256(canonical({publication_hash,implementation_artifact_ref,implementation_artifact_hash,entry_symbol_ref,local_material_binding_ref}))
+    resolver_state_verified_true_only_after_artifact_hash_verification: true
+    unresolved_or_hash_mismatched_material_fails_closed_before_mount_creation: true
+    canonical_hash_definition_ref: '#/durable_identity_hashes/resolver_binding_hash'
+  mount_binding_contract:
+    create_mount_requires_verified_resolver_state: true
+    mount_preserves_resolver_state_without_reinterpretation: true
+    activate_mount_requires_verified_resolver_state: true
+    active_mount_without_verified_resolver_state_forbidden: true
+    mount_hash_binds_resolver_state_binding_hash: true
+  publication_verification: 核验精确 publication ref/hash，并按 M02 的 source_and_closure 核验 Provider P1 Owner 的已解析静态提取、
+    接口与原件闭包。定位唯一的 executable artifact，重算原件 content_hash 并验证 entry symbol 后才物化
+    接收域运行时本地 locator 和 resolver_state。
+  consume_endpoint_boundary: 新建 INACTIVE 挂载只表示接收域已持久化 exact mount，不投影 CAPABILITY 端点绑定。端点值必须来自 exact ACTIVE 成员，并经接收域 P1 的 exact
+    dependency 与 Operation-use 交接。
+  data_consumption_separate: 接收三数据文件不引入能力依赖或执行权限。
+  publication_verification_ref: '#/publication_decode_and_verify'
+durable_mount_persistence_contract:
+  applies_to_role: consumer
+  applies_to_capability: external_capability_mounting
+  persistence_semantic_authority: Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0140
+  persistence_implementation_owner: exact receiving Domain repository Skeleton/runtime
+  database_persistence_meta_standard_dependency_required: false
+  database_object_owner: exact receiving Domain
+  p2_stage_database_owner: false
+  provider_database_owner: false
+  fixed_physical_table_names_required_by_p2: false
+  domain_contract_schema_copy_required: false
+  mount_granularity:
+    one_mount_binds_exactly_one_provider_capability_contract: true
+    provider_capability_contract_ref_source: verified_publication.capability_contract_ref
+    provider_capability_semantics_merge_or_domain_wide_mount_forbidden: true
+  create_mount_commit:
+    operation: '#/operations/consume_publication'
+    successful_mount_status_before_activation: INACTIVE
+    persist_exact_fields:
+    - receiving_domain_ref
+    - publication_hash
+    - verified_publication
+    - resolver_state
+    - implementation_binding_hash
+    - mount_policy
+    - mount_hash
+    immutable_mount_record_required: true
+    exact_readback_required: true
+    readback_identity_mismatch: FAIL_CLOSED
+    activation_eligible_only_after_exact_readback: true
+    phase: create_mount（仅在材料核验后执行的内部提交）
+    canonical_hash_definition_ref: '#/durable_identity_hashes/mount_hash'
+  mount_set_contract:
+    create_operation: '#/operations/create_mount_set'
+    activation_operation: '#/operations/activate_mount_set'
+    member_count_minimum: 1
+    all_members_same_receiving_domain_required: true
+    each_member_must_resolve_exact_retained_mount_record: true
+    each_member_provider_capability_contract_ref_required: true
+    duplicate_provider_capability_contract_ref_forbidden: true
+    canonical_member_order: provider_capability_contract_ref ascending, then mount_hash ascending
+    member_projection:
+    - provider_capability_contract_ref
+    - mount_hash
+    mount_set_hash_algorithm: sha256(canonical({receiving_domain_ref,members}))
+    mount_set_record_immutable: true
+    mount_set_status_before_activation: INACTIVE
+    exact_readback_required: true
+    canonical_hash_definition_ref: '#/durable_identity_hashes/mount_set_hash'
+  activate_mount_commit:
+    operation: '#/operations/activate_mount_set'
+    compatibility_mode: SINGLETON_MOUNT_SET_SHORTHAND
+    read_retained_mount_record_first: true
+    exact_retained_identity_verification_required: true
+    implementation_material_reverification_before_pointer_mutation: true
+    implicit_singleton_mount_set_required: true
+    canonical_pointer_type: ACTIVE_MOUNT_SET_POINTER
+    pointer_key: receiving_domain_ref
+    pointer_target: mount_set_hash
+    pointer_status: ACTIVE
+    pointer_mutation_atomic_and_last: true
+    exact_pointer_readback_required: true
+    previous_retained_mount_and_mount_set_records_preserved: true
+    failure_before_pointer_mutation_preserves_previous_active_pointer: true
+  activate_mount_set_commit:
+    operation: '#/operations/activate_mount_set'
+    read_retained_mount_set_first: true
+    resolve_and_verify_every_member_mount: true
+    reverify_every_member_implementation_material_before_pointer_mutation: true
+    active_mount_set_pointer_mutation_atomic_and_last: true
+    pointer_key: receiving_domain_ref
+    pointer_target: mount_set_hash
+    pointer_status: ACTIVE
+    exact_pointer_readback_required: true
+    previous_retained_mount_set_preserved: true
+    failure_before_pointer_mutation_preserves_previous_active_pointer: true
+  restart_recovery:
+    read_active_mount_set_pointer_first: true
+    resolve_exact_retained_mount_set_record: true
+    resolve_exact_retained_member_mount_records: true
+    exact_identity_verification_required: true
+    implementation_material_reverification_required_for_every_member: true
+    reconstruct_active_mount_set_only_after_reverification: true
+    missing_pointer_or_set_or_member_or_material_mismatch: FAIL_CLOSED
+    resolve_exact_dependency_realization_binding_after_active_mount_set_recovery: true
+    dependency_binding_key_includes_active_mount_set_hash: true
+    dependency_binding_identity_and_hash_reverification_required: true
+    missing_or_mismatched_dependency_binding_for_declared_active_dependency: FAIL_CLOSED
+  runtime_member_resolution:
+    selection_source: active_mount_set
+    requested_provider_capability_contract_ref_must_match_exactly_one_member: true
+    exact_interface_binding_must_belong_to_selected_member_publication: true
+    automatic_invocation_of_other_provider_capabilities_from_same_domain_forbidden_unless_declared_by_provider_contract: true
+    selected_member_mount_hash_is_execution_mount_identity: true
+    dependency_use_resolution_source: exact durable dependency_realization_binding bound to current active_mount_set_hash
+    bind_operation_use_requires_verified_durable_dependency_binding: true
+    pre_execution_handoff_requires_verified_dependency_realization_binding: true
+    pre_execution_handoff_requires_verified_operation_use_binding: true
+  boundaries:
+    p2_stage_database_ownership_created: false
+    cross_domain_direct_sql_business_dependency_forbidden: true
+    cross_owner_foreign_key_forbidden: true
+    business_domain_persistence_semantics_created: false
+    gate_verdict_or_activation_authority_created: false
+    second_runtime_created: false
+  dependency_realization_commit:
+    operation: '#/operations/realize_dependency'
+    applies_when_source_binding_kind: ACTIVE_MOUNT_SET_MEMBER
+    persist_exact_dependency_realization_binding_required: true
+    persistence_owner: exact receiving Domain
+    immutable_dependency_binding_record_required: true
+    durable_key_fields:
+    - receiving_domain_ref
+    - exact_owner_capability_ref
+    - exact_receiving_operation_ref
+    - exact_local_dependency_ref
+    - active_mount_set_hash
+    persist_exact_fields:
+    - verified_provider_binding
+    - exact_owner_capability_ref
+    - exact_receiving_operation_ref
+    - exact_local_dependency_ref
+    - p1_dependency_interface_ref
+    - binding_hash
+    exact_readback_required: true
+    binding_hash_reverification_required: true
+    bind_operation_use_eligible_only_after_exact_readback: true
+    operation_use_binding_durable_persistence_required: false
+    canonical_hash_definition_ref: '#/durable_identity_hashes/dependency_realization_binding_hash'
+  rollback_boundary:
+    authority: 接收域既有挂载治理提供的明确回滚授权与精确留存目标。
+    target_ref_scope: 同一 receiving_domain_ref 的 retained mount_set_hash，经所有成员与材料重新校验。
+    atomic_pointer_contract_ref: '#/durable_mount_persistence_contract/activate_mount_set_commit'
+    missing_or_unverified_target: FAIL_CLOSED
+pre_execution_handoff_contract:
+  semantic_principle: P2.Consumer capability consumption never pushes or creates P1 business semantics; receiving P1 predeclares
+    the dependency, and P2.Consumer realizes that exact dependency slot before mounted Capability execution
+  receiving_p1_is_dependency_semantic_owner: true
+  required_predeclared_receiving_p1_bindings:
+  - exact_owner_capability_ref
+  - exact_receiving_operation_ref
+  - exact_local_dependency_ref
+  p1_framework_dependency_interface:
+    authority_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@${CURRENT}#/interfaces/dependency_invoke
+    semantic_owner: P1
+    creates_new_receiving_business_interface: false
+    request_response_stable_error_outcome_identity_preserved: true
+  p2_consumer_realization_ownership:
+  - verified_provider_binding
+  - active_mount_set_member
+  - resolver_state
+  - dependency_realization_binding
+  - operation_use_binding
+  p2_consumer_writes_or_redefines_p1_business_semantics: false
+  p1_visibility_model: the exact predeclared local_dependency_ref becomes resolved/active through a governed realization binding;
+    no provider Capability is copied into P1
+  runtime_resolution_flow:
+  - receiving_P1_exact_Operation
+  - P1_dependency_invoke
+  - P2.Consumer_verify_exact_dependency_realization_binding
+  - P2.Consumer_verify_exact_operation_use_binding
+  - P2.Consumer_resolve_exact_active_mount_set_and_provider_capability_member
+  - exact_provider_Q_Interface
+  - P2.Consumer_verify_resolver_state_and_exact_implementation_material_binding
+  - P2.Consumer_handoff_for_receiving_P1_exact_Operation
+  - receiving_P1_invokes_receiving_repository_local_P0_RuntimeProvider
+  - return_through_exact_P1_declared_request_response_StableError_outcome_contract
+  direct_consumer_to_p1_business_write_interface_forbidden: true
+  direct_p1_to_foreign_provider_bypass_forbidden: true
+  local_p0_is_runtime_only: true
+  dependency_realization_persistence:
+    required_for_active_mount_set_member: true
+    durable_fact: dependency_realization_binding
+    persistence_implementation_owner: exact receiving Domain repository Skeleton/runtime
+    database_object_owner: exact receiving Domain
+    p2_stage_database_owner: false
+    immutable_record_required: true
+    durable_key_fields:
+    - receiving_domain_ref
+    - exact_owner_capability_ref
+    - exact_receiving_operation_ref
+    - exact_local_dependency_ref
+    - active_mount_set_hash
+    persist_exact_identity_fields:
+    - verified_provider_binding
+    - exact_owner_capability_ref
+    - exact_receiving_operation_ref
+    - exact_local_dependency_ref
+    - p1_dependency_interface_ref
+    - binding_hash
+    exact_readback_required: true
+    binding_hash_reverification_required: true
+    bind_operation_use_eligible_only_after_exact_readback: true
+    restart_resolution_required: true
+    restart_requires_current_active_mount_set_hash_match: true
+    missing_or_mismatched_dependency_binding: FAIL_CLOSED
+    operation_use_binding_durable_persistence_required: false
+  applies_to_consumer_path: CAPABILITY_CONSUMPTION_ONLY
+  governed_data_consumption_path_excluded: true
+  direct_active_mount_execution_without_dependency_forbidden: true
+  pre_execution_bundle:
+  - exact_receiving_p1_operation
+  - verified_dependency_realization_binding
+  - verified_operation_use_binding
+  - active_mount_set
+  - selected_active_mount
+  - exact_interface_binding
+  - exact_implementation_binding
+  eligibility_checks: 每次交接按接收域当前 ACTIVE pointer、exact owner/Operation/local dependency 和 exact Q Interface 重核，早先的挂载、切换或重启不能沿用陈旧的证明。缺少任一证明不得调用本地
+    P0。
+  execution_ownership: 接收域 P1 调用本域唯一 P0；P0 接收 resolver_state 绑定的精确制品并拒绝 hash 不符，沿 P1 已声明的 request/response/StableError/outcome
+    返回。P2 交接所需事实，不发起业务调用。
+  local_p0_execution_constraints:
+    receiving_repository_local_p0_is_only_runtime: true
+    invoke_local_p0_input_must_include_exact_implementation_binding: true
+    implementation_binding_source: active_mount.resolver_state
+    p0_must_preserve_exact_provider_q_interface_identity: true
+    p0_must_reject_implementation_artifact_hash_mismatch: true
+    remote_http_sql_wrapper_mapping_or_second_runtime_substitution_forbidden: true
+    provider_business_semantics_reownership_by_consumer_forbidden: true
+    dependency_realization_binding_required: true
+    operation_use_binding_required: true
+  exact_interface_binding_schema_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/publication_wire_format/q_interface_binding
+mounted_execution_receipt_contract:
+  applies_to_role: consumer
+  applies_to_capability: external_capability_mounting
+  applies_to_operation:
+  - '#/operations/realize_dependency'
+  - '#/operations/activate_mount_set'
+  receipt_owner: P2.Consumer
+  receipt_projection_field: execution_receipt
+  receipt_ref_expression: urn:q:p2:execution-receipt:<sha256_hex>
+  canonicalization: SORTED_RECURSIVE_JSON
+  hash_algorithm: SHA-256
+  identity_algorithm: sha256(canonical(receipt_payload))
+  receipt_payload_required_fields:
+  - stage_contract_ref
+  - role
+  - capability_id
+  - operation_id
+  - active_mount_set_hash
+  - active_mount_hash
+  - exact_interface_ref
+  - interface_binding_hash
+  - implementation_binding_hash
+  - runtime_contract_ref
+  - trace_id
+  - request_id
+  - outcome_type
+  - runtime_result_hash
+  - second_runtime_used
+  - dependency_realization_binding_hash
+  - operation_use_binding_hash
+  receipt_payload_fixed_values:
+    stage_contract_ref: Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0140
+    role: consumer
+    capability_id: external_capability_mounting
+    runtime_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@${CURRENT}
+    outcome_type: response
+    second_runtime_used: false
+  active_mount_hash_source: selected_active_mount.mount_hash
+  exact_interface_ref_source: exact_interface_binding.interface_ref
+  interface_binding_hash_source: sha256(canonical(exact_interface_binding))
+  runtime_result_hash_source: sha256(canonical(receiving_repository_local_p0_runtime_result))
+  trace_id_source: request.trace_id
+  request_id_source: request.request_id
+  receipt_shape:
+    receipt_ref: urn:q:p2:execution-receipt:<receipt_hash_hex>
+    receipt_hash: sha256:<receipt_hash_hex>
+    receipt_payload: exact canonical payload above
+  receipt_is_immutable: true
+  receipt_required_on_response_outcome: true
+  receipt_is_not_gate_verdict: true
+  receipt_is_not_provider_business_result_authority: true
+  receipt_does_not_create_receiving_p1_business_semantics: true
+  receipt_does_not_create_activation_state: true
+  persistence_owner_rule: exact implementing or receiving Q Domain owner-local Skeleton/runtime persistence
+  p2_stage_database_ownership_created: false
+  cross_domain_sql_or_fk_created: false
+  caller_may_supply_or_override_receipt_ref_or_hash: false
+  provider_may_supply_or_override_receipt_ref_or_hash: false
+  transport_or_launcher_is_receipt_authority: false
+  implementation_binding_hash_source: sha256(canonical(selected_active_mount.resolver_state))
+  receipt_binds_exact_resolved_implementation_material: true
+  active_mount_set_hash_source: active_mount_set.mount_set_hash
+  dependency_realization_binding_hash_source: verified_dependency_realization_binding.binding_hash
+  operation_use_binding_hash_source: verified_operation_use_binding.operation_use_binding_hash
+  capability_execution_requires_both_dependency_bindings: true
+  operation_id_source: 执行事实中实际执行的接收域 P1 Operation 身份（Operation ID）；先核其 exact Operation ref 等于已验证交接及 Operation-use binding
+    的接收 Operation，再从该已核验 Operation 取 ID。
+  issuance_ref: '#/function_semantics/issue_mounted_execution_receipt'
+  issuance_phase: 接收域 P1 已在本地 P0 完成 response 后，由 M04 的 P2.Consumer 对同一次调用的受治理执行事实签发。
+  execution_fact_scope: 核对交接时的 exact ACTIVE set/member、两个 dependency binding、Q Interface、resolver_state、trace/request 和本地
+    P0 返回；拒绝错配、缺项或 caller/provider/transport/launcher 提供的替代绑定。签发时不得用后来选择的 mount 成员覆盖执行时事实。
+dependency_sequence_contract:
+  authority_ref: '#/durable_mount_persistence_contract/dependency_realization_commit'
+  operation_ref: '#/operations/realize_dependency'
+  separate_durable_and_use_phases: 先 durable commit／exact readback／哈希复验，之后才能绑定 exact Operation-use；后段失败不撤销已完成的不可变记录，也不返回可执行交接。
+  restart_or_subsequent_use: 按接收域当前 ACTIVE set 恢复并复验 exact key 和 binding_hash，再重建并核对 exact Operation-use。Operation-use 不要求持久化。
+  operation_use_canonical_hash_definition_ref: '#/durable_identity_hashes/operation_use_binding_hash'
+internal_functions:
+  issue_mounted_execution_receipt:
+    parameters:
+      handoff:
+        type: VerifiedReceivingP1ExecutionHandoff
+        source: M04_EXACT_PRE_EXECUTION_HANDOFF
+        evidence_definition_ref: '#/operations/realize_dependency/returns/execution_handoff'
+      facts:
+        type: VerifiedReceivingP1AndLocalP0ExecutionFacts
+        source: RECEIVING_DOMAIN_EXECUTION_FACTS
+    returns:
+      result:
+        type: MountedExecutionReceipt
+        source_ref: '#/function_semantics/issue_mounted_execution_receipt/returns/result'
+        projection_field: execution_receipt
+    execution:
+      function_ref: '#/function_semantics/issue_mounted_execution_receipt'
+    contract_ref: '#/mounted_execution_receipt_contract'
+capability_evidence_source_refs:
+- Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0128#/contract_invariants/rules/P2-CON-033
+- Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0128#/contract_invariants/rules/P2-CON-034
+- Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0128#/contract_invariants/rules/P2-CON-036
+- Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0128#/contract_invariants/rules/P2-CON-037
+- Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0128#/contract_invariants/rules/P2-CON-047
+- Q.SS.STD.P2.CONTRACT.CROSS_DOMAIN_REALIZATION@V0128#/contract_invariants/rules/P2-CON-049
+durable_identity_hashes:
+  canonical_profile_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/data_wire_format/canonical_profile
+  digest_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/data_wire_format/sha256_digest
+  invariant: Each indicated preimage is one closed validated JSON object. SHA-256 is applied to its canonical UTF-8 bytes.
+    Never include the computed digest itself, pointer state, storage metadata or execution results in that preimage.
+  resolver_binding_hash:
+    required_fields:
+    - publication_hash
+    - implementation_artifact_ref
+    - implementation_artifact_hash
+    - entry_symbol_ref
+    - local_material_binding_ref
+    result_field: binding_hash
+    note: This is the existing resolver_state binding preimage. verified is a verification fact and is excluded from binding_hash.
+  implementation_binding_hash:
+    input_ref: '#/capability_consumption_contract/resolver_contract/resolver_state_required_fields'
+    value: The complete verified resolver_state object with all seven declared fields, including binding_hash and verified=true.
+      Recompute binding_hash first. This is the existing complete resolver_state digest used by the mount and receipt.
+  mount_hash:
+    required_fields:
+    - receiving_domain_ref
+    - publication_hash
+    - resolver_state_binding_hash
+    - implementation_binding_hash
+    - mount_policy
+    derivation:
+      resolver_state_binding_hash: resolver_state.binding_hash after recomputation
+      implementation_binding_hash: digest of the complete verified resolver_state
+      mount_policy: complete exact governed receiving-Owner policy for the persisted mount, with authorization and policy
+        evidence verified under the Owner's declared schema
+    exclusions: publication and resolver state are bound by the verified hashes above. No record status or active pointer
+      contributes. The policy projection may not be inferred from a payload or a transport locator.
+  mount_set_hash:
+    required_fields:
+    - receiving_domain_ref
+    - members
+    member_required_fields:
+    - provider_capability_contract_ref
+    - mount_hash
+    members: Nonempty, strictly ordered by canonical UTF-16 provider_capability_contract_ref, then mount_hash. One exact retained
+      verified mount for each unique Provider Capability.
+    note: Retains the existing canonical({receiving_domain_ref,members}) formula.
+  verified_provider_binding:
+    required_fields:
+    - publication_hash
+    - mount_hash
+    - exact_interface_ref
+    - interface_binding_hash
+    - implementation_binding_hash
+    interface_binding_hash: Canonical digest of the one exact authorized q_interface_binding read from the verified publication.
+      Its ref and Operation must equal the resolved execution binding.
+    authority: All parts resolve from the same exact ACTIVE set/member, verified publication and predeclared receiving P1
+      dependency. This object records verified facts and cannot grant execution authority.
+  dependency_realization_binding_hash:
+    durable_key_ref: '#/durable_mount_persistence_contract/dependency_realization_commit/durable_key_fields'
+    required_fields:
+    - receiving_domain_ref
+    - exact_owner_capability_ref
+    - exact_receiving_operation_ref
+    - exact_local_dependency_ref
+    - active_mount_set_hash
+    - verified_provider_binding
+    - p1_dependency_interface_ref
+    result_field: binding_hash
+    commit_verification: Write under the unchanged durable key, read back by this key, rejoin the key fields with the persisted
+      fields, then recompute and compare the binding_hash. The verified_provider_binding value conforms to the exact sibling
+      definition. Recover and reverify against the current ACTIVE set after restart.
+  operation_use_binding_hash:
+    required_fields:
+    - dependency_realization_binding_hash
+    - exact_owner_capability_ref
+    - exact_receiving_operation_ref
+    - exact_local_dependency_ref
+    - active_mount_set_hash
+    result_field: operation_use_binding_hash
+    source: The single verified immutable dependency realization and the exact receiving P1 predeclared Operation use for
+      its owner, Operation, dependency and active set. Its verified_provider_binding already binds the selected mount and
+      exact Interface.
+    verification: Only after the durable dependency has read back and verified, match independently governed receiving P1
+      Operation use, construct this closed object and recompute the operation_use_binding_hash. No Operation-use persistence
+      requirement is added.
+publication_decode_and_verify:
+  wire_format_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/publication_wire_format
+  source_closure_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/publication_wire_format/publication_record/source_and_closure
+  peer_commit_evidence_ref: 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml#/publication_codec_contract/fetch
+  provider_authority_ref: 01.MOUNT_SLOT_BINDING.yaml#/provider_owner_endpoint_authority
+  ordered_checks:
+  - Read the exact canonical publication bytes from M03 with the independently verifiable Provider commit evidence. Verify
+    selected peer, publication identity and commit against the owning read-back.
+  - Decode under the M02 closed schema and reject duplicate keys, type/field violations or any bytes differing from the canonical
+    encoding. Remove only publication_hash from the preimage, recompute it under the M02 profile and compare it with both
+    the record and the selected identity.
+  - Apply source_closure_ref to verify the actual Provider P1 Owner static extraction result and its exact source integrity
+    independently of the P2 copy. Match the resolved projection to that result. Verify the original Capability
+    Contract ref/raw-byte hash, exact public closure and authorized Interface/Operation and endpoint projection.
+  - Retrieve the external executable original only via the authorized provider-neutral locator binding. Recompute SHA-256
+    over its exact raw bytes, verify the logical artifact identity and entry symbol, then form verified resolver_state.
+  - Apply receiving Owner policy. Only after those checks may consume_publication create and exactly read back the immutable
+    INACTIVE mount.
+  failure: Any missing authority, unavailable original, noncanonical bytes, wrong digest, peer, or mismatched Owner scope
+    rejects before mount creation.
+data_commit_verification:
+  wire_format_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/data_wire_format
+  peer_commit_definition_ref: 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml#/data_commit_authority
+  checks:
+  - Read one exact M03 committed set with independently verified Provider owner, source_ref, generation_ref, commit_ref and
+    owning current pointer at selection. Reject a self-reported CURRENT or evidence that mixes commits.
+  - Verify all three canonical bytes in declared filename order; each file carries the commit-bound Capability ref/hash and
+    P2 ref, exact category, bindings and MaterialEnvelope projection. Verify raw file digests and recompute the one ordered
+    tuple hash.
+  - Only a successfully verified whole set may be durably read back and activated locally under the existing atomic last-pointer
+    boundary.

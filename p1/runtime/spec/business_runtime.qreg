@@ -1,0 +1,14 @@
+{
+  "interfaces": [
+    "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_operation_invoke",
+    "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/internal_call_invoke",
+    "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/dependency_invoke",
+    "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_hook_bind",
+    "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_hook_evaluate",
+    "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_registry_register",
+    "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_registry_resolve",
+    "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_registry_lookup",
+    "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_event_publish",
+    "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_event_consume"
+  ]
+}

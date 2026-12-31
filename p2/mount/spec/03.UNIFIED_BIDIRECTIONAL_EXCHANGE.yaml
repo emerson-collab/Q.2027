@@ -1,0 +1,320 @@
+# P2 NEXT · 03.UNIFIED_BIDIRECTIONAL_EXCHANGE
+mount_slot_catalog_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog
+purpose: 同一条双向连接通知并获取完整三文件集合。 能力发布复用连接，按精确身份单独交换。
+module_id: unified_bidirectional_exchange
+mount_duplex_slots:
+  OUTBOUND_COMMITTED_SET:
+    slot_ref: '#/mount_duplex_slots/OUTBOUND_COMMITTED_SET'
+    from_slot_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/mount_output_slots/COMMITTED_TRIAD
+    value_type: DataTriadRealizationResult
+  INBOUND_RECEIVED_SET:
+    slot_ref: '#/mount_duplex_slots/INBOUND_RECEIVED_SET'
+    to_slot_ref: 04.DATA_RECEPTION_AND_ACCESS.yaml#/mount_input_slots/RECEIVED_TRIAD
+    value_type: ReceivedTriadBundle
+  CONNECTION:
+    slot_ref: '#/mount_duplex_slots/CONNECTION'
+    value_type: DuplexConnection
+  OUTBOUND_CAPABILITY_PUBLICATION:
+    slot_ref: '#/mount_duplex_slots/OUTBOUND_CAPABILITY_PUBLICATION'
+    from_slot_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/mount_output_slots/COMMITTED_CAPABILITY_PUBLICATION
+    value_type: CommittedCapabilityPublication
+  INBOUND_CAPABILITY_PUBLICATION:
+    slot_ref: '#/mount_duplex_slots/INBOUND_CAPABILITY_PUBLICATION'
+    to_slot_ref: 04.DATA_RECEPTION_AND_ACCESS.yaml#/mount_input_slots/RECEIVED_CAPABILITY_PUBLICATION
+    value_type: ReceivedCapabilityPublication
+connection:
+  bidirectional: true
+  files_ref: P2.CONTRACT.总纲.yaml#/material_files
+operations:
+  exchange_data:
+    implementation_ref: src/p2/unified_bidirectional_exchange/exchange_data/handler.ts#handler
+    parameters:
+      request:
+        type: ExchangeDataRequest
+        source: CALL_INPUT
+        branch_selector: request.branch
+        connect_members:
+          local_endpoint: '#/function_semantics/open_duplex_connection/parameters/local_endpoint'
+          peer_endpoint: '#/function_semantics/open_duplex_connection/parameters/peer_endpoint'
+          connection_port: '#/function_semantics/open_duplex_connection/parameters/connection_port'
+    branches:
+      CONNECT:
+        function_ref: '#/function_semantics/open_duplex_connection'
+        result_ref: '#/function_semantics/open_duplex_connection/returns/connection'
+      ANNOUNCE_COMMITTED_SET:
+        function_ref: '#/function_semantics/notify_committed_set'
+        result_ref: '#/function_semantics/notify_committed_set/returns/send_result'
+      FETCH_CURRENT_SET:
+        function_ref: '#/function_semantics/fetch_current_set'
+        result_ref: '#/function_semantics/fetch_current_set/returns/received_triad'
+      ANNOUNCE_CAPABILITY_PUBLICATION:
+        function_ref: '#/function_semantics/notify_capability_publication'
+        result_ref: '#/function_semantics/notify_capability_publication/returns/result'
+      FETCH_CAPABILITY_PUBLICATION:
+        function_ref: '#/function_semantics/fetch_capability_publication'
+        result_ref: '#/function_semantics/fetch_capability_publication/returns/result'
+function_semantics:
+  open_duplex_connection:
+    parameters:
+      local_endpoint:
+        type: EndpointRef
+        source: EXPLICIT_INPUT
+      peer_endpoint:
+        type: EndpointRef
+        source: EXPLICIT_INPUT
+      connection_port:
+        type: DuplexConnectionPort
+        source: EXPLICIT_INPUT
+    variables:
+      connection:
+        type: DuplexConnection
+        producer_step_ref: '#/function_semantics/open_duplex_connection/execution/ordered_business_steps/0'
+    returns:
+      connection:
+        type: DuplexConnection
+        source_ref: '#/function_semantics/open_duplex_connection/variables/connection'
+        target_slot_ref: '#/mount_duplex_slots/CONNECTION'
+    execution:
+      input_bindings:
+      - '#/function_semantics/open_duplex_connection/parameters/local_endpoint'
+      - '#/function_semantics/open_duplex_connection/parameters/peer_endpoint'
+      - '#/function_semantics/open_duplex_connection/parameters/connection_port'
+      ordered_business_steps:
+      - order: 1
+        action: OPEN_DUPLEX_CONNECTION
+        output_bindings:
+        - '#/function_semantics/open_duplex_connection/variables/connection'
+        on_failure: NO_CONNECTION
+      output_bindings:
+      - '#/function_semantics/open_duplex_connection/returns/connection'
+  notify_committed_set:
+    parameters:
+      connection:
+        type: DuplexConnection
+        source_slot_ref: '#/mount_duplex_slots/CONNECTION'
+      realization_result:
+        type: DataTriadRealizationResult
+        source_slot_ref: '#/mount_duplex_slots/OUTBOUND_COMMITTED_SET'
+    variables:
+      send_result:
+        type: TransportSendResult
+        producer_step_ref: '#/function_semantics/notify_committed_set/execution/ordered_business_steps/0'
+    returns:
+      send_result:
+        type: TransportSendResult
+        source_ref: '#/function_semantics/notify_committed_set/variables/send_result'
+    execution:
+      input_bindings:
+      - '#/function_semantics/notify_committed_set/parameters/connection'
+      - '#/function_semantics/notify_committed_set/parameters/realization_result'
+      ordered_business_steps:
+      - order: 1
+        action: SEND_COMMITTED_SET_NOTICE
+        output_bindings:
+        - '#/function_semantics/notify_committed_set/variables/send_result'
+        on_failure: NO_SEND_RESULT
+      output_bindings:
+      - '#/function_semantics/notify_committed_set/returns/send_result'
+    commit_authority_ref: '#/data_commit_authority/notice'
+  fetch_current_set:
+    parameters:
+      connection:
+        type: DuplexConnection
+        source_slot_ref: '#/mount_duplex_slots/CONNECTION'
+    variables:
+      received_triad:
+        type: ReceivedTriadBundle
+        producer_step_ref: '#/function_semantics/fetch_current_set/execution/ordered_business_steps/0'
+    returns:
+      received_triad:
+        type: ReceivedTriadBundle
+        source_ref: '#/function_semantics/fetch_current_set/variables/received_triad'
+        target_slot_ref: '#/mount_duplex_slots/INBOUND_RECEIVED_SET'
+    execution:
+      input_bindings:
+      - '#/function_semantics/fetch_current_set/parameters/connection'
+      ordered_business_steps:
+      - order: 1
+        action: FETCH_PEER_CURRENT_COMPLETE_TRIAD
+        output_bindings:
+        - '#/function_semantics/fetch_current_set/variables/received_triad'
+        on_failure: NO_COMPLETE_SET
+      output_bindings:
+      - '#/function_semantics/fetch_current_set/returns/received_triad'
+    commit_authority_ref: '#/data_commit_authority/fetch'
+  notify_capability_publication:
+    variables:
+      send_result:
+        producer_step_ref: '#/function_semantics/notify_capability_publication/execution/ordered_business_steps/0'
+    returns:
+      result:
+        type: TransportSendResult
+        source_ref: '#/function_semantics/notify_capability_publication/variables/send_result'
+    execution:
+      input_bindings:
+      - '#/capability_branch_inputs/notify_capability_publication/parameters/connection'
+      - '#/capability_branch_inputs/notify_capability_publication/parameters/publication'
+      ordered_business_steps:
+      - order: 1
+        action: 验证 Provider 已提交的 publication 精确身份与哈希，在同一连接发送含该身份的能力通知
+        input_bindings:
+        - '#/capability_branch_inputs/notify_capability_publication/parameters/connection'
+        - '#/capability_branch_inputs/notify_capability_publication/parameters/publication'
+        output_bindings:
+        - '#/function_semantics/notify_capability_publication/variables/send_result'
+        on_failure: NO_SEND_RESULT
+      output_bindings:
+      - '#/function_semantics/notify_capability_publication/returns/result'
+    wire_definition_ref: '#/publication_codec_contract/notice'
+  fetch_capability_publication:
+    variables:
+      received_publication:
+        producer_step_ref: '#/function_semantics/fetch_capability_publication/execution/ordered_business_steps/0'
+    returns:
+      result:
+        type: ReceivedCapabilityPublication
+        source_ref: '#/function_semantics/fetch_capability_publication/variables/received_publication'
+        target_slot_ref: '#/mount_duplex_slots/INBOUND_CAPABILITY_PUBLICATION'
+    execution:
+      input_bindings:
+      - '#/capability_branch_inputs/fetch_capability_publication/parameters/connection'
+      - '#/capability_branch_inputs/fetch_capability_publication/parameters/selection'
+      ordered_business_steps:
+      - order: 1
+        action: 经同一连接获取已明确选择的 peer publication，核对精确身份、hash 和闭包材料，交给接收边界
+        input_bindings:
+        - '#/capability_branch_inputs/fetch_capability_publication/parameters/connection'
+        - '#/capability_branch_inputs/fetch_capability_publication/parameters/selection'
+        output_bindings:
+        - '#/function_semantics/fetch_capability_publication/variables/received_publication'
+        on_failure: NO_RECEIVED_CAPABILITY_PUBLICATION
+      output_bindings:
+      - '#/function_semantics/fetch_capability_publication/returns/result'
+    wire_definition_ref: '#/publication_codec_contract/fetch'
+fixed_rules:
+  exchange_data:
+    rule_id: P2-UBE-001
+    rule_version: V0002
+    sequence: 1
+    predicate:
+      type: p2_exchange_data
+      params:
+        sources:
+        - '#/connection'
+        - '#/mount_slot_catalog_ref'
+        - '#/mount_duplex_slots'
+        - '#/operations/exchange_data/parameters/request'
+        - '#/operations/exchange_data/branches'
+        - '#/publication_codec_contract'
+        - '#/data_commit_authority'
+        function_refs:
+        - '#/function_semantics/open_duplex_connection'
+        - '#/function_semantics/notify_committed_set'
+        - '#/function_semantics/fetch_current_set'
+        variable_refs:
+        - '#/function_semantics/open_duplex_connection/variables/connection'
+        - '#/function_semantics/open_duplex_connection/returns/connection'
+        - '#/function_semantics/notify_committed_set/variables/send_result'
+        - '#/function_semantics/notify_committed_set/returns/send_result'
+        - '#/function_semantics/fetch_current_set/variables/received_triad'
+        - '#/function_semantics/fetch_current_set/returns/received_triad'
+        condition: 连接、通知及获取均使用同一条双向连接和已声明的 Slot。
+        checks:
+          branch_selector_matches_exactly_one_declared_branch: true
+          invalid_branch_has_no_successful_result: true
+          endpoints_distinct_and_connection_bidirectional: true
+          connection_return_matches_slot: true
+          notice_uses_committed_set_and_connection: true
+          notify_and_fetch_share_connection_slot: true
+          send_result_is_not_remote_receive_result: true
+          fetch_returns_one_complete_three_file_set: true
+          received_triad_matches_output_slot: true
+          failure_produces_no_successful_result: true
+          capability_branches_preserve_one_canonical_publication_and_exact_peer_commit_identity: true
+          data_fetch_resolves_peer_current_committed_source_and_generation: true
+capability_exchange_contract:
+  connection_slot_ref: '#/mount_duplex_slots/CONNECTION'
+  capability_carrier: 同一条双向连接上的能力发布控制材料，与三文件通知和获取分支分开；来源是 M02 已提交的 immutable publication。
+  transported:
+  - canonical_publication_record_bytes
+  - verified_provider_commit_evidence
+  selection: 通知给出可精确选取的 publication 身份与 hash。获取同时核该身份与 hash，且只能取该 peer 的精确已提交副本；不按 current、latest、URL 或近似值推断。
+  executable_body: 沿用 V0128 默认外置，M04 依绑定取得原件字节并重算；locator 不成为实施身份。
+  data_files_ref: P2.CONTRACT.总纲.yaml#/material_files
+  data_three_file_integrity: 原三文件名称、完整性、顺序及集合哈希输入维持原定义。能力控制材料不进入数据集合，也不作为第四文件。
+  authority_boundary: 连接和发送只证明交换动作；M04 独立作 publication、材料、receiving owner 与端点核验。既有传输设施缺少精确来源、授权或编解码时拒绝，不回落至三文件或替代协议。
+  existing_rule_scope:
+    rule_ref: '#/fixed_rules/exchange_data'
+    boundary: 原三分支和三文件判据原义；共用连接、唯一 selector、发送非接收等约束覆盖新增分支，三文件集合判据仍只约束 FETCH_CURRENT_SET。
+  wire_codec_ref: '#/publication_codec_contract'
+capability_branch_inputs:
+  notify_capability_publication:
+    parameters:
+      connection:
+        type: DuplexConnection
+        source_slot_ref: '#/mount_duplex_slots/CONNECTION'
+      publication:
+        type: CommittedCapabilityPublication
+        source_slot_ref: '#/mount_duplex_slots/OUTBOUND_CAPABILITY_PUBLICATION'
+    returns:
+      result:
+        type: TransportSendResult
+        source_ref: '#/function_semantics/notify_capability_publication/returns/result'
+    execution:
+      function_ref: '#/function_semantics/notify_capability_publication'
+  fetch_capability_publication:
+    parameters:
+      connection:
+        type: DuplexConnection
+        source_slot_ref: '#/mount_duplex_slots/CONNECTION'
+      selection:
+        type: ExactPublicationIdentityAndHash
+        source: EXACT_GOVERNED_INPUT
+    returns:
+      result:
+        type: ReceivedCapabilityPublication
+        source_ref: '#/function_semantics/fetch_capability_publication/returns/result'
+    execution:
+      function_ref: '#/function_semantics/fetch_capability_publication'
+publication_codec_contract:
+  publication_wire_format_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/publication_wire_format
+  existing_connection_slot_ref: '#/mount_duplex_slots/CONNECTION'
+  notice:
+    applies_to_branch: ANNOUNCE_CAPABILITY_PUBLICATION
+    closed_message_fields:
+    - provider_domain_ref
+    - publication_ref
+    - publication_hash
+    encoding_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/data_wire_format/canonical_profile
+    send_precondition: Only advertise the exact independently verified Provider committed identity of the validated immutable
+      M02 publication already read back from the owning commit.
+  fetch:
+    applies_to_branch: FETCH_CAPABILITY_PUBLICATION
+    selection_fields:
+    - provider_domain_ref
+    - publication_ref
+    - publication_hash
+    encoding_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/data_wire_format/canonical_profile
+    request: Use all three exact fields, from the selected governed notice or authenticated selection on the same DuplexConnection.
+    response: Return the exact already committed publication_record canonical bytes and the existing transport evidence binding
+      that peer to its committed identity. The evidence binds the bytes to the owner commit independently; it is not a second
+      publication representation.
+    verify: Use the M02 schema and canonical encoder for strict decode, canonical re-encoding byte equality and recomputation
+      of publication_hash. Require peer, exact publication_ref, publication_hash and Provider commit read-back evidence all
+      to match the selected identity. Forward the same bytes and evidence to M04.
+    failure: Missing authority, codec, exact committed record, or mismatch refuses a received publication. A notice, self-report,
+      latest pointer, URL, or authorization of transport alone cannot authorize a substitute.
+data_commit_authority:
+  evidence_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/data_wire_format/committed_set_evidence
+  notice: ANNOUNCE_COMMITTED_SET advertises the exact already committed Provider set identity only. A notification is not
+    receipt or proof of a committed peer CURRENT.
+  fetch: FETCH_CURRENT_SET reads the selected peer owning Provider Domain store at its authorized current commit. Return only
+    the exact verified durable three-file commit and its committed_set_evidence. Verify the peer owns the commit and that
+    the exact authoritative pointer selects that commit and generation. Never replace a missing authority observation with
+    a payload current flag, timestamp or local recomputation.
+  consistency: The fetch exposes one verified snapshot identity and generation for all three canonical file bytes and digests.
+    A prior committed generation remains valid for read-back only when it is the exact selected commit; do not combine records
+    from different reads or advance a selection silently.
+  same_connection_slot_ref: '#/mount_duplex_slots/CONNECTION'
+  failure: Absent or unverifiable peer commit evidence, conflicting generation/source, tuple or pointer mismatch rejects the
+    fetched set.

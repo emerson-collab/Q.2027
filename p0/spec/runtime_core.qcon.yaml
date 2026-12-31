@@ -1,0 +1,468 @@
+q_version: V0135
+q_stage: P0
+source_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135
+source_content_hash: sha256:666b6926f223c42f2ebc6ab68f6c12c0e60939638ba187531e444639ac9ca726
+source_blob_sha: cd390974538c385f3e1140554289060a416dda7f
+runtime_provider_contract:
+  per_process_composition:
+    runtime_provider: 1
+    runtime_pipeline: 1
+    hook_anchor: 1
+  persistence: NONE
+interface_profile:
+  active_surfaces:
+  - CALL
+  - HOOK
+  not_applicable_surfaces:
+  - EVENT
+  - REGISTRY
+  active_interface_kinds:
+  - CALL_INVOKE
+  - HOOK_BIND
+  - HOOK_EVALUATE
+interfaces:
+  runtime_execution_invoke:
+    surface: CALL
+    kind_code: M1
+    kind: CALL_INVOKE
+    method_ref: invoke
+    request_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/runtime_invoke_request
+    response_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/runtime_result
+    stable_error_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/stable_runtime_error
+    path:
+    - trace_id
+    - request_id
+    static_mount:
+    - hook_binding_refs
+    dynamic_mount:
+    - input
+    - runtime_context
+    - runtime_result
+  runtime_hook_bind:
+    surface: HOOK
+    kind_code: M2
+    kind: HOOK_BIND
+    method_ref: bind
+    request_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/hook_bind_request
+    response_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/hook_bind_result
+    stable_error_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/stable_runtime_error
+    path:
+    - hook_point_value
+    - consumer_id
+    static_mount:
+    - consumer_contract
+    - order
+    - enabled_rule
+    dynamic_mount:
+    - binding_validation
+    - stable_error
+  runtime_hook_evaluate:
+    surface: HOOK
+    kind_code: M3
+    kind: HOOK_EVALUATE
+    method_ref: evaluate
+    request_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/hook_evaluate_request
+    response_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/hook_evaluate_result
+    stable_error_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/stable_runtime_error
+    path:
+    - hook_point_value
+    - trace_id
+    - request_id
+    static_mount:
+    - consumer_contract
+    - order
+    dynamic_mount:
+    - hook_envelope
+    - hook_decision
+    - hook_evidence
+    - stable_error
+runtime_type_contracts:
+  runtime_context:
+    required_fields:
+    - stage_contract_ref
+    - operation_ref
+    - trace_id
+    - request_id
+    - invocation_id
+    - binding_set_ref
+    optional_fields:
+    - attributes
+    immutable: true
+    correlation_fields:
+    - trace_id
+    - request_id
+    - invocation_id
+  runtime_invoke_request:
+    public_type: RuntimeInvokeRequest
+    exact_top_level_members:
+    - stage_extension
+    - runtime_context
+    - input
+    - operation
+    - hook_binding_set
+    member_types:
+      stage_extension: StageExtensionContract
+      runtime_context: RuntimeContext
+      input: opaque_upstream_input
+      operation: RuntimeOperation
+      hook_binding_set: readonly HookBinding[]
+    operation_resolved_upstream: true
+    input_owned_by_consuming_stage: true
+    operation_input_members:
+    - input
+    - runtime_context
+    hook_binding_set_empty_allowed: true
+  runtime_result:
+    public_type: RuntimeInvokeResult
+    common_fields:
+    - outcome
+    - trace_id
+    - request_id
+    - invocation_id
+    - operation_attempts
+    - hook_evidence
+    variants:
+      success:
+        fields:
+        - value
+        - recompute_requested
+        operation_attempts: 1
+      denied:
+        fields:
+        - reason
+        reason: before_process_deny
+        operation_attempts: 0
+      error:
+        fields:
+        - error
+        - business_effect_state
+        operation_attempts:
+        - 0
+        - 1
+    business_effect_states:
+    - not_started
+    - completed
+    - unknown
+  hook_bind_request:
+    required_fields:
+    - binding
+    member_types:
+      binding: HookBinding
+    binding_contract_ref: Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/hook_contracts/binding
+  hook_bind_result:
+    required_fields:
+    - binding_ref
+    - outcome
+    - content_hash
+    outcome: validated
+  hook_evaluate_request:
+    required_fields:
+    - hook_point_ref
+    - envelope
+    - frozen_bindings
+    member_types:
+      hook_point_ref: HookPointRef
+      envelope: HookEnvelope
+      frozen_bindings: readonly HookBinding[]
+  hook_evaluate_result:
+    required_fields:
+    - decision
+    - evidence
+    optional_fields:
+    - stable_error
+    member_types:
+      decision: HookDecisionValue
+      evidence: readonly HookEvidence[]
+      stable_error: StableRuntimeError
+  stable_runtime_error:
+    required_fields:
+    - code
+    - message
+    optional_fields:
+    - details
+  hook_envelope:
+    required_fields:
+    - hook_point_ref
+    - trace_id
+    - request_id
+    - invocation_id
+    - runtime_context
+    optional_fields:
+    - input_ref
+    - result_ref
+    - error_ref
+    immutable: true
+runtime_output:
+  runtime_slot_contract:
+    entry_slot_ids:
+    - input
+    - runtime_context
+    return_slot_ids:
+    - runtime_result
+  single_authoritative_runtime_result: true
+  correlation_from: runtime_context
+  success:
+    when: Operation completed and after_process produced no stable_error
+    value: exact_operation_return_value
+    recompute_requested: before_process_or_after_process_requested_recompute
+    recompute_never_reexecutes_operation: true
+  denied:
+    when: before_process returns deny without stable_error
+  error:
+    error: normalized_primary_stable_error
+    before_operation:
+      operation_attempts: 0
+      business_effect_state: not_started
+    operation_failed:
+      operation_attempts: 1
+      business_effect_state: unknown
+    after_process_failed:
+      operation_attempts: 1
+      business_effect_state: completed
+    on_error_failure_is_secondary_evidence: true
+    primary_error_must_be_preserved: true
+  output_boundary:
+    excludes:
+    - business_outcome
+    - execution_receipt
+    - persistent_evidence
+functions:
+  invoke:
+    visibility: stage_public
+    parameters:
+      request: RuntimeInvokeRequest
+    returns: RuntimeInvokeResult
+    preconditions:
+      request: Exactly five declared RuntimeInvokeRequest members; no extra parameter
+        or Slot.
+      stage_extension: Validate StageExtensionContract fields and exact owned refs;
+        hook_binding_refs must match invocation bindings.
+      runtime_context: Validate all declared RuntimeContext identities/correlation;
+        keep context immutable per invocation.
+      input: Input is upstream-owned and opaque; P0 neither invents nor validates
+        business payload semantics.
+      operation: Require one upstream-resolved callable compatible with input and
+        RuntimeContext; P0 never selects the business Operation.
+      hook_binding_set: Require explicit exact active bindings (empty allowed); validate,
+        reject identity conflicts and freeze per invocation without storage.
+    failure_semantics:
+      invalid_request: RuntimeInvokeResult.error; operation_attempts=0, business_effect_state=not_started;
+        no Hook or Operation attempted.
+      before_process_deny: RuntimeInvokeResult.denied; operation_attempts=0.
+      operation_error: RuntimeInvokeResult.error; operation_attempts=1, business_effect_state=unknown.
+      after_process_error: RuntimeInvokeResult.error; operation_attempts=1, business_effect_state=completed.
+      error_hook_failure: Preserve primary normalized error; record secondary Hook
+        evidence.
+  bind:
+    visibility: stage_public
+    parameters:
+      request: HookBindRequest
+    returns: HookBindResult
+    preconditions:
+      binding: Validate Binding identity, exact provider/Consumer refs, active status,
+        valid Hook Point, nonempty allowed decision subset within Point policy and
+        declared order.
+      ownership: Consuming Stage owns activation/lifecycle; P0 only validates, never
+        stores or activates the binding.
+    failure_semantics: Invalid Binding returns StableRuntimeError, never validated
+      HookBindResult.
+  evaluate:
+    visibility: runtime_internal
+    parameters:
+      request: HookEvaluateRequest
+    returns: HookEvaluateResult
+    preconditions:
+      hook_point_ref: Require declared before_process/after_process/on_error Point
+        matching envelope.hook_point_ref.
+      envelope: Require immutable HookEnvelope fields, invocation correlation, minimum
+        exposure and declared payload boundary.
+      frozen_bindings: Consume only validated immutable invocation snapshot; apply
+        enabled Point bindings in deterministic order.
+      decisions: Accept only Point-allowed Consumer decisions; apply declared precedence.
+    failure_semantics:
+      invalid_request: StableRuntimeError; never execute the business Operation.
+      consumer_failure: Before/after returns stable_error and evidence; on_error records
+        secondary evidence and preserves the primary error.
+hook_contracts:
+  binding:
+    owner: consuming_stage
+    only_exact_active_bindings: true
+    empty_binding_set_allowed: true
+    provider_refs_must_equal_declaration: true
+    active_identity_immutable: true
+    in_place_retarget_forbidden: true
+    nonempty_decision_subset_within_hook_point: true
+    binding_set_refs_match_stage_extension: true
+    validate_and_freeze_per_invocation: true
+    p0_does_not_store_or_activate_bindings: true
+    enabled_rule_deterministic_and_fail_closed: true
+    m3_consumes_only_frozen_snapshot: true
+  hook_points:
+    before_process:
+      allowed_decisions:
+      - continue
+      - deny
+      - recompute
+      precedence:
+      - deny
+      - recompute
+      - continue
+      timeout_decision: deny
+    after_process:
+      allowed_decisions:
+      - continue
+      - recompute
+      precedence:
+      - recompute
+      - continue
+      timeout_decision: continue
+    on_error:
+      allowed_decisions:
+      - continue
+      precedence:
+      - continue
+      timeout_decision: continue
+  ordering:
+  - order_ascending
+  - consumer_id_ascending
+  - binding_id_ascending
+  sensitive_values_redacted: true
+  oversized_payload_rejected: true
+  reentry_and_patch_forbidden: true
+stage_extension_contract:
+  contract_name: StageExtensionContract
+  required_fields:
+  - stage_id
+  - stage_role
+  - stage_contract_ref
+  - implementation_ref
+  - provided_interface_refs
+  - consumed_interface_refs
+  - hook_consumer_refs
+  - hook_binding_refs
+  - port_refs
+  exact_versioned_artifact_refs_required: true
+  stage_must_not_construct_another_runtime: true
+ports:
+  applicable: false
+  catalog: {}
+fixed_rules:
+  P0-IFACE-001:
+    rule_id: P0-IFACE-001
+    rule_version: V0130
+    predicate:
+      type: exact_set
+      params:
+        expected:
+        - CALL_INVOKE
+        - HOOK_BIND
+        - HOOK_EVALUATE
+        canonical_names:
+        - runtime_execution_invoke
+        - runtime_hook_bind
+        - runtime_hook_evaluate
+        checks:
+          m1_m2_m3_are_complete: true
+  P0-LAYER-002:
+    rule_id: P0-LAYER-002
+    rule_version: V0130
+    predicate:
+      type: layer_partition
+      params:
+        layers:
+        - path
+        - static_mount
+        - dynamic_mount
+        duplicate_field_forbidden: true
+        static_dynamic_disjoint: true
+        checks:
+          interface_three_layers: true
+          interface_layer_fields_in_current_dictionary: true
+          interface_layer_members_disjoint_and_no_duplicates: true
+  P0-IFACE-003:
+    rule_id: P0-IFACE-003
+    rule_version: V0130
+    predicate:
+      type: interface_projection
+      params:
+        operation_max_executions: 1
+        binding_source: consuming_stage
+        p0_action:
+        - validate
+        - freeze_for_invocation
+        p0_storage: false
+        checks:
+          p0_runtime_interfaces_are_not_business_ports: true
+          m1_m2_stage_public_m3_runtime_internal: true
+          interface_and_function_type_refs_match: true
+          interface_stable_error_refs_are_closed: true
+          single_runtime_provider_pipeline_hook_anchor: true
+          referenced_function_types_have_exact_authority: true
+          stable_runtime_error_code_and_message_required: true
+          binding_supply_and_freeze: true
+          active_binding_target: true
+          invocation_binding_freeze: true
+  P0-CALL-004:
+    rule_id: P0-CALL-004
+    rule_version: V0130
+    predicate:
+      type: schema_conforms
+      params:
+        checks:
+          invoke_exact_five_request_members: true
+          invoke_stage_extension_required_fields_valid: true
+          invoke_stage_extension_exact_source_refs: true
+          invoke_runtime_context_required_fields_valid: true
+          invoke_runtime_context_immutable_and_correlated: true
+          invoke_input_opaque_and_stage_owned: true
+          invoke_operation_resolved_and_callable: true
+          invoke_operation_accepts_input_and_context_only: true
+          invoke_hook_binding_set_explicit_empty_allowed: true
+          invoke_hook_binding_refs_match_stage_extension: true
+  P0-CALL-005:
+    rule_id: P0-CALL-005
+    rule_version: V0130
+    predicate:
+      type: schema_conforms
+      params:
+        checks:
+          invoke_validation_failure_zero_operation_attempts: true
+          invoke_before_process_deny_zero_attempts: true
+          invoke_operation_error_effect_unknown: true
+          invoke_after_process_error_effect_completed: true
+          invoke_recompute_never_reexecutes_operation: true
+          invoke_primary_error_not_replaced_by_hook_error: true
+          invoke_result_variants_and_fields_exact: true
+          invoke_result_correlates_runtime_context: true
+          invoke_output_has_no_business_receipt_or_persistence: true
+          operation_at_most_once: true
+  P0-HOOK-006:
+    rule_id: P0-HOOK-006
+    rule_version: V0130
+    predicate:
+      type: schema_conforms
+      params:
+        checks:
+          bind_request_binding_required: true
+          bind_binding_identity_and_active_status: true
+          bind_provider_and_consumer_refs_match_authority: true
+          bind_allowed_decision_subset_matches_hook_point: true
+          bind_enabled_rule_and_order_valid: true
+          bind_must_not_activate_store_or_retarget: true
+          bind_success_result_exact_fields: true
+          bind_failure_is_stable_error_not_validated_result: true
+  P0-HOOK-007:
+    rule_id: P0-HOOK-007
+    rule_version: V0130
+    predicate:
+      type: schema_conforms
+      params:
+        checks:
+          evaluate_request_exact_three_members: true
+          evaluate_hook_point_matches_envelope: true
+          evaluate_envelope_required_fields_and_immutability: true
+          evaluate_only_frozen_applicable_bindings: true
+          evaluate_decisions_closed_and_precedence: true
+          evaluate_returns_decision_evidence_and_optional_error: true
+          evaluate_invalid_request_never_attempts_operation: true
+          evaluate_consumer_error_isolated_and_primary_preserved: true

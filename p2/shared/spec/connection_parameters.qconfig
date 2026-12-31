@@ -1,0 +1,12 @@
+{
+  "owner": "emerson-collab/Q.P0-P4",
+  "purpose": "owner_local_p2_persistence",
+  "target": {
+    "project_ref": "pltxopywcljsfsfnsfbq",
+    "database_name": "postgres",
+    "schema_name": "q_p0_p4_skeleton"
+  },
+  "parameters": {
+    "dialect": "postgresql"
+  }
+}

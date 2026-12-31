@@ -1,0 +1,23 @@
+{
+  "owner": "emerson-collab/Q.P0-P4",
+  "purpose": "owner_local_p2_persistence",
+  "target": {
+    "project_ref": "pltxopywcljsfsfnsfbq",
+    "database_name": "postgres",
+    "schema_name": "q_p0_p4_skeleton"
+  },
+  "parameter_ref": "connection_parameters.qconfig#/parameters",
+  "path": {
+    "host": "aws-0-us-east-1.pooler.supabase.com",
+    "port": 5432
+  },
+  "credential_source": {
+    "authority": "Q.Secret",
+    "endpoint": "https://pltxopywcljsfsfnsfbq.supabase.co/functions/v1/q-secret-runtime-resolve",
+    "resource_kind": "SECRET"
+  },
+  "credential_authorization": {
+    "resource_ref": "vault:secret:fcfff914-6ea5-47cb-91b2-117aedadc845",
+    "machine_principal_ref": "github-actions:1504868350:.github/workflows/q-p0-p4-postgres-acceptance.yml"
+  }
+}

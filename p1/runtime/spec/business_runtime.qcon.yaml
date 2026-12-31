@@ -1,0 +1,1138 @@
+{
+  "stage": {
+    "stage_id": "P1",
+    "stage_role": "NONE",
+    "scope": "fixed_single_domain_business_runtime_skeleton_with_capability_operation_overlay_and_exact_static_provider_surface_extraction",
+    "primary_business_carrier": "capability",
+    "runtime_owner": "P0",
+    "p0_runtime_contract_ref": "Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135",
+    "second_runtime_forbidden": true,
+    "formal_dependency_direction": [
+      "P0"
+    ],
+    "formal_p2_dependency_forbidden": true
+  },
+  "contract_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197",
+  "source_hash": "sha256:9882835af81425726a550cfa8ffa4c0e8d85e64e32ee928e77b01626214e3afb",
+  "general_slot_binding_contract": {
+    "source_groups": {
+      "capability_identity": [
+        "capability_ref",
+        "capability_id",
+        "capability_version",
+        "capability_contract_ref",
+        "stage_contract_ref",
+        "runtime_contract_ref"
+      ],
+      "operation_identity": [
+        "operation_id",
+        "operation_ref"
+      ],
+      "interface_identity": [
+        "interface_ref",
+        "surface",
+        "kind",
+        "method_ref"
+      ]
+    },
+    "target_slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots",
+    "subject_granularity": [
+      "ONE_PER_CAPABILITY",
+      "ONE_PER_OPERATION",
+      "ONE_PER_INTERFACE"
+    ],
+    "binding_record_identity": [
+      "source_export_group",
+      "source_subject_ref",
+      "source_slot_ref"
+    ],
+    "function_semantics": {
+      "general_slot_projection": {
+        "sequence": 1,
+        "module_rule_number": "02-01",
+        "existing_function_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/functions/project_p1_capability_general_slots",
+        "parameters": {
+          "facts": "P1CapabilityGeneralFacts"
+        },
+        "returns": "P1CapabilityGeneralSlotProjection",
+        "rule_ref": "P1-IFACE-105",
+        "ordered_actions": [
+          {
+            "order": 1,
+            "action": "READ_EXACT_SOURCE_SUBJECTS",
+            "requirement": "Read all declared Capability, Operation and Interface GENERAL subjects and values from the exact bound source contract only; reject an inexact or unbound source contract ref."
+          },
+          {
+            "order": 2,
+            "action": "VALIDATE_DECLARED_SLOT_BINDINGS",
+            "requirement": "Bind exact Slot refs, groups, cardinalities and values; reject omissions and extras."
+          },
+          {
+            "order": 3,
+            "action": "MATCH_INTERFACE_OPERATION_CONTEXT",
+            "requirement": "Match Interface.operation_ref to its Operation; reuse the same Slot."
+          },
+          {
+            "order": 4,
+            "action": "PROJECT_IMMUTABLE_BINDINGS",
+            "requirement": "Return immutable per-subject slot_ref/value bindings as exact typed references (binding identity: source_export_group, source_subject_ref, source_slot_ref), not an inferred business record."
+          }
+        ],
+        "on_failure": "FAIL_CLOSED"
+      }
+    }
+  },
+  "overlay_slot_catalog": {
+    "upstream_capability_export_contract_ref": "Q.SS.STD.P1.CONTRACT.CAPABILITY.BUSINESS_CAPABILITY@${CURRENT}#/03.CAPABILITY_GENERAL_SLOT.yaml/slot_collection",
+    "slot_class_path_map": {
+      "CAPABILITY_GENERAL_SLOT": "capability_general_slots"
+    },
+    "slot_classes": [
+      "CAPABILITY_GENERAL_SLOT"
+    ],
+    "slot_classes_disjoint": true,
+    "field_name_only_binding_forbidden": true,
+    "code_ai_path_runtime_sample_or_database_inference_forbidden": true,
+    "unresolved_or_ambiguous_slot_binding": "FAIL_CLOSED",
+    "general_slot_type_count": 12,
+    "general_slot_binding_boundary": "EXACT_MATCHING_CAPABILITY_GENERAL_EXPORT_ONLY_NO_INSTANCE_OR_RUNTIME_OVERRIDE",
+    "capability_general_slots": {
+      "capability_ref": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/capability_ref",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "capability_identity",
+        "accepted_source_fact": "capability_ref",
+        "cardinality": "ONE_PER_CAPABILITY",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      },
+      "capability_id": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/capability_id",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "capability_identity",
+        "accepted_source_fact": "capability_id",
+        "cardinality": "ONE_PER_CAPABILITY",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      },
+      "capability_version": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/capability_version",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "capability_identity",
+        "accepted_source_fact": "capability_version",
+        "cardinality": "ONE_PER_CAPABILITY",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      },
+      "capability_contract_ref": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/capability_contract_ref",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "capability_identity",
+        "accepted_source_fact": "capability_contract_ref",
+        "cardinality": "ONE_PER_CAPABILITY",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      },
+      "stage_contract_ref": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/stage_contract_ref",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "capability_identity",
+        "accepted_source_fact": "stage_contract_ref",
+        "cardinality": "ONE_PER_CAPABILITY",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      },
+      "runtime_contract_ref": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/runtime_contract_ref",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "capability_identity",
+        "accepted_source_fact": "runtime_contract_ref",
+        "cardinality": "ONE_PER_CAPABILITY",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      },
+      "operation_id": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/operation_id",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "operation_identity",
+        "accepted_source_fact": "operation_id",
+        "cardinality": "ONE_PER_OPERATION",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      },
+      "operation_ref": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/operation_ref",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "operation_identity",
+        "accepted_source_fact": "operation_ref",
+        "cardinality": "ONE_PER_OPERATION",
+        "binding_phase": "STATIC_OVERLAY_BIND",
+        "source_binding_contexts": [
+          {
+            "source_export_group": "operation_identity",
+            "accepted_source_fact": "operation_ref",
+            "cardinality": "ONE_PER_OPERATION",
+            "binding_phase": "STATIC_OVERLAY_BIND"
+          },
+          {
+            "source_export_group": "interface_identity",
+            "accepted_source_fact": "operation_ref",
+            "cardinality": "ONE_PER_INTERFACE",
+            "binding_phase": "STATIC_OVERLAY_BIND",
+            "value_must_equal_bound_operation_context_operation_ref": true
+          }
+        ],
+        "source_binding_contexts_exhaustive": true,
+        "second_operation_ref_slot_created": false
+      },
+      "interface_ref": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/interface_ref",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "interface_identity",
+        "accepted_source_fact": "interface_ref",
+        "cardinality": "ONE_PER_INTERFACE",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      },
+      "surface": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/surface",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "interface_identity",
+        "accepted_source_fact": "surface",
+        "cardinality": "ONE_PER_INTERFACE",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      },
+      "kind": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/kind",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "interface_identity",
+        "accepted_source_fact": "kind",
+        "cardinality": "ONE_PER_INTERFACE",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      },
+      "method_ref": {
+        "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/method_ref",
+        "slot_class": "CAPABILITY_GENERAL_SLOT",
+        "source_class": "CAPABILITY_GENERAL",
+        "source_export_group": "interface_identity",
+        "accepted_source_fact": "method_ref",
+        "cardinality": "ONE_PER_INTERFACE",
+        "binding_phase": "STATIC_OVERLAY_BIND"
+      }
+    },
+    "cross_slot_consistency": {
+      "interface_operation_ref_must_equal_bound_operation_ref_slot": true,
+      "stage_contract_ref_must_resolve_to_current_p1_business_runtime": true,
+      "runtime_contract_ref_must_resolve_to_current_p0_runtime_core": true,
+      "capability_contract_ref_and_hash_must_match_exact_external_binding": true
+    },
+    "business_operation_invoke_projection": {
+      "path": {
+        "route_key": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/route_key",
+        "capability_id": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/capability_id",
+        "operation_id": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/operation_id",
+        "trace_id": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/trace_id",
+        "request_id": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/request_id"
+      },
+      "static_mount": {
+        "manifest": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/manifest",
+        "surface": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/surface",
+        "qreg": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/qreg",
+        "qconfig": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/qconfig",
+        "operation_contract": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/operation_contract",
+        "policy_refs": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/policy_refs",
+        "hook_binding_refs": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/hook_binding_refs"
+      },
+      "dynamic_mount": {
+        "input": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/input",
+        "runtime_context": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/runtime_context",
+        "validated_context": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/validated_context",
+        "operation_attempt": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/operation_attempt",
+        "outcome_type": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/outcome_type",
+        "runtime_result": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/runtime_result",
+        "stable_error": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/stable_error",
+        "execution_receipt": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/execution_receipt",
+        "rule_evidence": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/rule_evidence"
+      },
+      "route_derivation_source_slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/operation_ref",
+      "interface_binding_required_general_slot_refs": [
+        "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/interface_ref",
+        "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/operation_ref",
+        "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/surface",
+        "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/kind",
+        "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/method_ref"
+      ],
+      "projection_must_equal_declared_interface_layers": true
+    }
+  },
+  "runtime_slots": {
+    "route_key": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/route_key",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_DERIVED_RUNTIME",
+      "accepted_source_fact": "operation_ref",
+      "binding_phase": "PRE_DISPATCH_ROUTE_BIND",
+      "derivation_rule_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/route_key_resolution_contract"
+    },
+    "trace_id": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/trace_id",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "INVOCATION_CORRELATION",
+      "accepted_source_fact": "trace_id",
+      "binding_phase": "INVOCATION_ENTRY"
+    },
+    "request_id": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/request_id",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "INVOCATION_CORRELATION",
+      "accepted_source_fact": "request_id",
+      "binding_phase": "INVOCATION_ENTRY"
+    },
+    "manifest": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/manifest",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_STATIC_RUNTIME_PROJECTION",
+      "accepted_source_fact": "bound_capability_general_overlay",
+      "binding_phase": "STATIC_OVERLAY_BIND"
+    },
+    "qreg": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/qreg",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_STATIC_RUNTIME_PROJECTION",
+      "accepted_source_fact": "bound_operation_interface_registry_projection",
+      "binding_phase": "STATIC_OVERLAY_BIND"
+    },
+    "qconfig": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/qconfig",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_STATIC_RUNTIME_PROJECTION",
+      "accepted_source_fact": "governed_policy_projection",
+      "binding_phase": "STATIC_OVERLAY_BIND"
+    },
+    "operation_contract": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/operation_contract",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_STATIC_RUNTIME_PROJECTION",
+      "accepted_source_fact": "operation_ref",
+      "binding_phase": "STATIC_OVERLAY_BIND"
+    },
+    "policy_refs": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/policy_refs",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_STATIC_RUNTIME_PROJECTION",
+      "accepted_source_fact": "governed_policy_refs",
+      "binding_phase": "STATIC_OVERLAY_BIND"
+    },
+    "hook_binding_refs": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/hook_binding_refs",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_STATIC_RUNTIME_PROJECTION",
+      "accepted_source_fact": "validated_hook_binding_refs",
+      "binding_phase": "STATIC_OVERLAY_BIND"
+    },
+    "input": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/input",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "INVOCATION_INPUT",
+      "accepted_source_fact": "input",
+      "binding_phase": "INVOCATION_ENTRY"
+    },
+    "runtime_context": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/runtime_context",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P0_RUNTIME_INPUT",
+      "accepted_source_fact": "runtime_context",
+      "binding_phase": "P0_RUNTIME_ENTRY",
+      "semantic_owner_ref": "Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/runtime_context"
+    },
+    "validated_context": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/validated_context",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_RUNTIME",
+      "accepted_source_fact": "validated_context",
+      "binding_phase": "PRE_OPERATION"
+    },
+    "operation_attempt": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/operation_attempt",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_RUNTIME",
+      "accepted_source_fact": "operation_attempt",
+      "binding_phase": "OPERATION_ATTEMPT"
+    },
+    "outcome_type": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/outcome_type",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_RUNTIME",
+      "accepted_source_fact": "outcome_type",
+      "binding_phase": "OUTCOME_FINALIZATION"
+    },
+    "runtime_result": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/runtime_result",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P0_RUNTIME_OUTPUT",
+      "accepted_source_fact": "runtime_result",
+      "binding_phase": "P0_RUNTIME_RETURN",
+      "semantic_owner_ref": "Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/runtime_type_contracts/runtime_result"
+    },
+    "stable_error": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/stable_error",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_RUNTIME",
+      "accepted_source_fact": "stable_error",
+      "binding_phase": "OUTCOME_FINALIZATION"
+    },
+    "execution_receipt": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/execution_receipt",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_RUNTIME",
+      "accepted_source_fact": "execution_receipt",
+      "binding_phase": "POST_OUTCOME_PRE_RETURN"
+    },
+    "rule_evidence": {
+      "slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/rule_evidence",
+      "slot_class": "RUNTIME_SLOT",
+      "source_class": "P1_RUNTIME",
+      "accepted_source_fact": "rule_evidence",
+      "binding_phase": "POST_OUTCOME_PRE_RETURN"
+    }
+  },
+  "runtime_slot_binding_boundary": "ONLY_DECLARED_P1_P0_SOURCE_CLASS_AND_PHASE_NO_DIRECT_GENERAL_INSTANCE_OR_CAPABILITY_CODE_AUTHORITY",
+  "interface_profile": {
+    "active_surfaces": [
+      "CALL",
+      "HOOK",
+      "EVENT",
+      "REGISTRY"
+    ],
+    "active_interface_kinds": [
+      "CALL_INVOKE",
+      "HOOK_BIND",
+      "HOOK_EVALUATE",
+      "EVENT_PUBLISH",
+      "EVENT_CONSUME",
+      "REGISTRY_REGISTER",
+      "REGISTRY_RESOLVE",
+      "REGISTRY_LOOKUP"
+    ],
+    "layers": [
+      "PATH",
+      "STATIC_MOUNT",
+      "DYNAMIC_MOUNT"
+    ],
+    "every_active_interface_has_all_three_layers": true,
+    "layer_sets_disjoint": true,
+    "concrete_capability_enumerates_only_applicable_interfaces": true
+  },
+  "concrete_interface_framework_anchor_crosswalk": {
+    "selection_key": [
+      "surface",
+      "kind"
+    ],
+    "zero_crosswalk_match": "FAIL_CLOSED_BEFORE_SLOT_CONNECTION",
+    "multiple_crosswalk_match": "FAIL_CLOSED_BEFORE_SLOT_CONNECTION",
+    "anchors": {
+      "CALL_INVOKE": {
+        "surface": "CALL",
+        "kind": "CALL_INVOKE",
+        "framework_interface_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_operation_invoke",
+        "framework_entry_method_ref": "invoke_business_operation",
+        "concrete_method_ref_policy": "PRESERVE_CONCRETE_METHOD_REF_SEPARATE_FROM_FRAMEWORK_ENTRY_METHOD"
+      },
+      "HOOK_BIND": {
+        "surface": "HOOK",
+        "kind": "HOOK_BIND",
+        "framework_interface_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_hook_bind",
+        "framework_entry_method_ref": "bind_business_hook",
+        "concrete_method_ref_policy": "PRESERVE_CONCRETE_METHOD_REF_SEPARATE_FROM_FRAMEWORK_ENTRY_METHOD"
+      },
+      "HOOK_EVALUATE": {
+        "surface": "HOOK",
+        "kind": "HOOK_EVALUATE",
+        "framework_interface_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_hook_evaluate",
+        "framework_entry_method_ref": "evaluate_business_hook",
+        "concrete_method_ref_policy": "PRESERVE_CONCRETE_METHOD_REF_SEPARATE_FROM_FRAMEWORK_ENTRY_METHOD"
+      },
+      "EVENT_PUBLISH": {
+        "surface": "EVENT",
+        "kind": "EVENT_PUBLISH",
+        "framework_interface_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_event_publish",
+        "framework_entry_method_ref": "publish_business_event",
+        "concrete_method_ref_policy": "MUST_EQUAL_FRAMEWORK_ENTRY_METHOD_REF_UNDER_EXISTING_EVENT_CONTRACT"
+      },
+      "EVENT_CONSUME": {
+        "surface": "EVENT",
+        "kind": "EVENT_CONSUME",
+        "framework_interface_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_event_consume",
+        "framework_entry_method_ref": "consume_business_event",
+        "concrete_method_ref_policy": "MUST_EQUAL_FRAMEWORK_ENTRY_METHOD_REF_UNDER_EXISTING_EVENT_CONTRACT"
+      },
+      "REGISTRY_REGISTER": {
+        "surface": "REGISTRY",
+        "kind": "REGISTRY_REGISTER",
+        "framework_interface_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_registry_register",
+        "framework_entry_method_ref": "register_business_object",
+        "concrete_method_ref_policy": "PRESERVE_CONCRETE_METHOD_REF_SEPARATE_FROM_FRAMEWORK_ENTRY_METHOD"
+      },
+      "REGISTRY_RESOLVE": {
+        "surface": "REGISTRY",
+        "kind": "REGISTRY_RESOLVE",
+        "framework_interface_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_registry_resolve",
+        "framework_entry_method_ref": "resolve_business_object",
+        "concrete_method_ref_policy": "PRESERVE_CONCRETE_METHOD_REF_SEPARATE_FROM_FRAMEWORK_ENTRY_METHOD"
+      },
+      "REGISTRY_LOOKUP": {
+        "surface": "REGISTRY",
+        "kind": "REGISTRY_LOOKUP",
+        "framework_interface_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_registry_lookup",
+        "framework_entry_method_ref": "lookup_business_object",
+        "concrete_method_ref_policy": "PRESERVE_CONCRETE_METHOD_REF_SEPARATE_FROM_FRAMEWORK_ENTRY_METHOD"
+      }
+    },
+    "event_method_equality_rule_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/event_execution_realization/interface_binding"
+  },
+  "functions": {
+    "project_p1_capability_general_slots": {
+      "parameters": {
+        "facts": "P1CapabilityGeneralFacts"
+      },
+      "returns": "P1CapabilityGeneralSlotProjection",
+      "authority_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/general_slot_binding_contract"
+    },
+    "create_p1_capability_stage_extension": {
+      "parameters": {
+        "binding": "P1CapabilityOverlayBinding"
+      },
+      "returns": "StageExtensionContract",
+      "authority_ref": "Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/stage_extension_contract",
+      "member_binding": {
+        "stage_id": "P1",
+        "stage_role": "NONE",
+        "stage_contract_ref": "binding.general_slots.stage_contract_ref.value",
+        "implementation_ref": "binding.implementation_ref",
+        "provided_interface_refs": "binding.provided_interface_refs",
+        "consumed_interface_refs": [
+          "Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135#/interfaces/runtime_execution_invoke"
+        ],
+        "hook_consumer_refs": "binding.hook_consumer_refs ?? []",
+        "hook_binding_refs": "binding.hook_binding_refs ?? []",
+        "port_refs": "binding.port_refs ?? []",
+        "upstream_runtime_ref": "Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135",
+        "runtime_provider_symbol_ref": "#q/p0/stage_handler::runtime_provider",
+        "status": "active",
+        "rule_version_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197"
+      }
+    }
+  },
+  "route_key_resolution_contract": {
+    "route_key_slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/runtime_slots/route_key",
+    "derivation_input_slot_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/operation_ref",
+    "derivation_input_fact": "operation_ref",
+    "value_rule": "EXACT_OPERATION_REF_BYTES",
+    "hash_concat_prefix_suffix_alias_or_normalization_forbidden": true,
+    "capability_contract_or_capability_code_route_key_authority": false,
+    "capability_instance_route_key_authority": false,
+    "caller_or_transport_route_key_authority": false,
+    "carried_route_key_when_present_must_byte_equal_p1_derived_value": true,
+    "route_registry_primary_identity": "route_key",
+    "consistency_tuple": [
+      "capability_contract_ref",
+      "capability_id",
+      "operation_id",
+      "operation_ref"
+    ],
+    "consistency_rules": {
+      "operation_ref_must_resolve_inside_exact_capability_contract": true,
+      "operation_id_must_equal_exact_operations_member_identity": true,
+      "capability_id_must_equal_exact_capability_contract_identity": true,
+      "interface_bound_operation_ref_when_applicable_must_equal_operation_ref": true
+    },
+    "resolution_cardinality": "EXACTLY_ONE_OPERATION_OR_REJECT",
+    "duplicate_route_key_for_different_operation": "FAIL_CLOSED",
+    "any_route_tuple_mismatch": "FAIL_CLOSED_ZERO_OPERATION_ATTEMPT",
+    "route_resolution_completes_before_p0_invocation": true,
+    "slot_connection_must_complete_before_route_resolution": true
+  },
+  "call_methods": {
+    "invoke_business_operation": {
+      "request_required": [
+        "route_key",
+        "capability_id",
+        "operation_id",
+        "input",
+        "runtime_context",
+        "trace_id",
+        "request_id"
+      ],
+      "response_required": [
+        "outcome_type",
+        "runtime_result",
+        "trace_id",
+        "request_id"
+      ],
+      "stable_error_required": [
+        "outcome_type",
+        "stable_error",
+        "trace_id",
+        "request_id"
+      ],
+      "route_key_binding_authority": "P1_BUSINESS_RUNTIME",
+      "caller_or_capability_route_key_authority": false,
+      "route_key_binding_rule_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/route_key_resolution_contract",
+      "precondition": "EXACT_DYNAMIC_SLOT_CONNECTION_VERIFIED_BEFORE_EXECUTION",
+      "exact_connection_precondition_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/dynamic_variable_connection_contract"
+    },
+    "invoke_internal_call": {
+      "request_required": [
+        "local_route_key",
+        "input",
+        "runtime_context",
+        "call_path",
+        "call_depth",
+        "trace_id",
+        "parent_request_id"
+      ],
+      "response_required": [
+        "outcome_type",
+        "runtime_result",
+        "child_call_path",
+        "child_call_depth",
+        "trace_id",
+        "child_request_id"
+      ],
+      "stable_error_required": [
+        "outcome_type",
+        "stable_error",
+        "trace_id",
+        "child_request_id"
+      ],
+      "precondition": "EXACT_EXISTING_LOCAL_OPERATION_ROUTE",
+      "intra_domain_authority_ref": "Q.SS.STD.META.CONTRACT.CONNECTION_MODE@${CURRENT}#/connection_model/values/INTRA_DOMAIN",
+      "connection_boundary": "EXISTING_P1_FRAMEWORK_PATH_NOT_CONCRETE_INTERFACE_ANCHOR",
+      "nested_execution": {
+        "scope": "ACTIVE_PARENT_OPERATION_IN_THE_SAME_P1_FRAMEWORK_AND_DOMAIN",
+        "entry_authority": "TRUSTED_LIVE_OPERATION_SCOPE_OWNED_BY_THE_LOCAL_P1_FRAMEWORK",
+        "parent_correlation": {
+          "required": "The authenticated execution scope identifies one live parent Operation and its request, trace, bound framework and actual ancestor route path. The supplied parent_request_id, trace_id, call_path, call_depth and applicable runtime_context identities must equal the values held in that scope.",
+          "forbidden": "A caller claim, copied context, completed parent, Hook callback or Patch cannot establish an active parent Operation scope or admit a child."
+        },
+        "request_identity": {
+          "mechanism": "NEW_P1_CHILD_REQUEST_RESERVATION",
+          "authority": "LOCAL_P1_FRAMEWORK",
+          "generation": "The Framework reserves a canonical lowercase RFC 9562 UUID version 4 using an operating system cryptographic random source. The reserved child_request_id must differ from all parent and child request IDs already known in the same live trace. Reservation and collision detection are atomic within that trace. Duplicate reservation or generator failure fails closed.",
+          "correlation": "Bind the reservation to the exact active parent_request_id and trace_id before downstream validation. Once the child is admitted, use that same child_request_id as the actual child P0 RuntimeContext.request_id. P0 invocation identity remains subject to the existing P0 handoff. A rejected reservation records a P1 call attempt only, with zero child Operation attempts.",
+          "response_identity": "Both outcome variants carry the active parent's trace_id and the same reserved child_request_id. The P0 result must match the actual child context identities before a response variant is returned."
+        },
+        "route_path": {
+          "root": "The Framework starts the path with the root Operation's exact resolved route key and depth zero.",
+          "parent": "call_path is the ordered sequence of exact resolved route keys from the root through the live parent, inclusive. call_depth is the number of edges from root to parent, equal to path length minus one. Validate the supplied sequence and depth against the trusted live scope.",
+          "child": "Append the one exact resolved local target route key to the trusted parent path. The child depth is the validated parent depth plus one. The immutable child path and depth govern this execution and any descendant and are returned unchanged in the success response.",
+          "cycle_rule": "Reject before dispatch when the target route key already occurs in the trusted ancestor path. Apply the verified static cycle_rule to the actual path. No alias, normalization or caller route inference may alter the comparison.",
+          "depth_rule": "Compare the computed child depth to an exact authoritative limit carried by the verified static depth_rule. Reject a missing, invalid, ambiguous or exceeded bound. The registered baseline supplies no numeric bound or authoritative selection rule. This draft assigns neither a value nor a default. Verification of the applicable bound remains NOT_VERIFIED."
+        },
+        "child_runtime_context": "Assemble the exact existing P0 RuntimeContext for the admitted target. Bind the target Operation ref and its authoritative Stage Extension and binding-set identities, preserve the parent's verified trace_id, and set request_id to the reserved child_request_id. Use the existing P0 handoff's invocation identity and actual target input and Hook binding set. Keep the P1 ancestry in the trusted scope for the child; it does not add RuntimeContext members or authorize Hook reentry.",
+        "ordered_execution": [
+          "Establish the trusted live parent scope and reserve the child request identity.",
+          "Validate the complete request against that scope and resolve exactly one existing local Operation through the P1 route registry and exact Capability and Operation identity binding.",
+          "Validate the actual child path and depth and apply the target's existing declared authorization before attempting the target. Parent admission alone does not authorize the child Operation.",
+          "Through the existing P1 handoff, invoke the same domain's unique P0 for the admitted child Operation at most once. The parent Operation waits within its existing invocation. Further admitted descendants follow the same protocol and scope checks.",
+          "Correlate and return the finalized child outcome to its parent. The parent's continuation remains in its original invocation and handles the child outcome under its own declared business semantics. Resuming the parent never starts a second parent invocation or attempt."
+        ],
+        "failure_order": {
+          "after_identity_reservation": "Reject invalid or missing request fields, stale or conflicting context, undeclared or ambiguous target, denied authorization, cycle or unmet depth before P0 or target dispatch. Return exactly the existing stable_error variant with the authoritative trace_id and the reserved child_request_id, and no child result or successful path fields. Any error after actual P0 entry preserves the observed invocation outcome and attempt evidence.",
+          "before_identity_reservation": "If the trusted scope and trace cannot be established, or a child identity cannot be reserved, reject the attempt before P0 or target execution. Do not use null, an empty value, a caller claim, a parent ID or a fabricated identity to complete StableError. Without the required identities the inherited StableError shape cannot be emitted. This protocol boundary remains NOT_VERIFIED pending an authorized rejection contract for that case."
+        },
+        "p0_boundary": "This protocol specifies only P1 admission, association and continuation. It does not override P0 global execution or reentry rules. Hook reentry and Patch remain forbidden. Dispatch remains unavailable wherever the exact local P0 contract and implementation cannot admit the associated child invocation."
+      }
+    },
+    "invoke_dependency": {
+      "request_required": [
+        "local_dependency_id",
+        "input",
+        "context",
+        "trace_id",
+        "request_id"
+      ],
+      "response_required": [
+        "outcome_type",
+        "runtime_result",
+        "trace_id",
+        "request_id"
+      ],
+      "stable_error_required": [
+        "outcome_type",
+        "stable_error",
+        "trace_id",
+        "request_id"
+      ],
+      "precondition": "EXACT_DECLARED_DEPENDENCY_AND_OWNING_FRAMEWORK_RESOLUTION",
+      "connection_boundary": "EXISTING_P1_FRAMEWORK_PATH_NOT_CONCRETE_INTERFACE_ANCHOR",
+      "ordinary_dependency_resolution": {
+        "declaration_authority": "EXACT_CONSUMING_OPERATION_AND_ITS_OWNER_DECLARED_DEPENDENCY_DIRECTORY",
+        "ordered_resolution": [
+          "Match local_dependency_id by exact member identity in the active Owner declaration for the consuming Operation. Verify its declared use and exact versioned dependency identity.",
+          "Resolve precisely one Owning Framework for that dependency from its authoritative declaration. Verify its ownership of the exact declared target and applicable Operation and Interface.",
+          "Resolve the declared dependency Client for that same Framework and dependency identity.",
+          "Resolve the declared Binding for that Client. Verify that it connects the same consuming Operation, exact dependency target and Owning Framework. Preserve the declaration and provenance at each step.",
+          "Check the complete request and applicable declared authorization before invocation. Through the exact bound Client and Binding, invoke only the resolved target and its owning execution boundary. Correlate the actual result with the validated trace_id and request_id."
+        ],
+        "failure": "Missing, multiple, inexact, inconsistent or unauthorized resolutions reject before Client dispatch, target Operation or P0. Preserve the inherited StableError field set and single outcome discriminator. No approximate matching, defaults, ambient Framework discovery or fallback to a different Client or Binding is allowed.",
+        "mounted_dependency_boundary": "The ordinary resolution does not use a P2 mounted handoff as evidence for a local declaration, Owning Framework, Client or Binding. Existing mounted resolution remains distinct."
+      }
+    }
+  },
+  "outcome_contracts": {
+    "call_outcome": {
+      "discriminator": "outcome_type",
+      "allowed_values": [
+        "response",
+        "stable_error"
+      ],
+      "exactly_one_variant": true
+    },
+    "hook_bind_outcome": {
+      "discriminator": "outcome_type",
+      "allowed_values": [
+        "binding_receipt",
+        "stable_error"
+      ],
+      "exactly_one_variant": true
+    },
+    "hook_evaluate_outcome": {
+      "discriminator": "outcome_type",
+      "allowed_values": [
+        "hook_decision",
+        "stable_error"
+      ],
+      "exactly_one_variant": true
+    },
+    "registry_register_outcome": {
+      "discriminator": "outcome_type",
+      "allowed_values": [
+        "registration_receipt",
+        "stable_error"
+      ],
+      "exactly_one_variant": true
+    },
+    "registry_resolve_outcome": {
+      "discriminator": "outcome_type",
+      "allowed_values": [
+        "exact_resolution",
+        "stable_error"
+      ],
+      "exactly_one_variant": true
+    },
+    "registry_lookup_outcome": {
+      "discriminator": "outcome_type",
+      "allowed_values": [
+        "lookup_result",
+        "stable_error"
+      ],
+      "exactly_one_variant": true
+    },
+    "event_publish_outcome": {
+      "discriminator": "outcome_type",
+      "allowed_values": [
+        "response",
+        "stable_error"
+      ],
+      "exactly_one_variant": true,
+      "success_requires": [
+        "runtime_result",
+        "execution_receipt",
+        "evidence_ref"
+      ],
+      "correlation_preserved_by": [
+        "subject_ref",
+        "trace_id",
+        "request_id"
+      ]
+    },
+    "event_consume_outcome": {
+      "discriminator": "outcome_type",
+      "allowed_values": [
+        "response",
+        "stable_error"
+      ],
+      "exactly_one_variant": true,
+      "success_requires": [
+        "runtime_result",
+        "execution_receipt",
+        "evidence_ref"
+      ],
+      "correlation_preserved_by": [
+        "subject_ref",
+        "trace_id",
+        "request_id"
+      ]
+    }
+  },
+  "receipt_rules": {
+    "receipt_created_after_outcome_finalized_before_return": true,
+    "receipt_records_authoritative_outcome": true,
+    "receipt_is_not_runtime_result": true,
+    "route_rule_evidence_is_nonbusiness_execution_evidence": true
+  },
+  "route_rule_evidence_contract": {
+    "producer": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/interfaces/business_operation_invoke",
+    "carrier": "P1ExecutionReceipt.rule_evidence",
+    "collection_mode": "IMMUTABLE_POST_OUTCOME_EXECUTION_EVIDENCE",
+    "required_fields": [
+      "rule_ref",
+      "result",
+      "evidence_ref",
+      "trace_id",
+      "request_id",
+      "operation_ref",
+      "observation"
+    ],
+    "result_values": [
+      "PASS",
+      "FAIL"
+    ],
+    "evidence_ref_algorithm": "sha256_canonical_json",
+    "evidence_is_not_business_result": true
+  },
+  "capability_extraction_contract": {
+    "applies_to_every_concrete_capability": true,
+    "capability_version_pattern": "^V[0-9]{4}$",
+    "runtime_field_name": "runtime_contract_ref",
+    "runtime_requirement_ref_field_forbidden": true,
+    "common_required_fields": [
+      "capability_ref",
+      "capability_id",
+      "capability_version",
+      "stage_contract_ref",
+      "capability_contract_ref",
+      "capability_contract_content_hash",
+      "domain_ref",
+      "runtime_contract_ref",
+      "public_entry_ref",
+      "public_operation_refs",
+      "public_interface_refs",
+      "public_contract_refs",
+      "public_type_refs",
+      "stable_error_refs",
+      "dependency_refs",
+      "dependency_classification",
+      "compatibility_ref",
+      "source_integrity_ref",
+      "metadata_ref"
+    ],
+    "public_boundary_rules": {
+      "every_public_operation_owned_and_registered": true,
+      "exact_handler_and_test_required": true,
+      "every_public_interface_active_and_owned": true,
+      "surface_kind_method_and_layers_preserved": true,
+      "request_response_stable_error_outcome_closed": true,
+      "transitive_public_type_closure_required": true,
+      "direct_handler_export_forbidden": true,
+      "inferred_public_api_forbidden": true,
+      "capability_contract_public_projection_match_required": true,
+      "code_or_ai_public_surface_inference_forbidden": true
+    },
+    "dependency_closure_rules": {
+      "dependency_kinds": [
+        "RECEIVING_DOMAIN_DEPENDENCY",
+        "PUBLIC_CONTRACT_DEPENDENCY",
+        "STANDARD_AUTHORITY_DEPENDENCY",
+        "PROVIDER_INTERNAL_DEPENDENCY"
+      ],
+      "each_dependency_classified_exactly_once": true,
+      "dependency_refs_equal_classification_union": true,
+      "every_dependency_exact_and_versioned": true,
+      "implicit_dependency_forbidden": true,
+      "circular_dependency_forbidden": true
+    },
+    "runtime_requirement_rules": {
+      "runtime_owner": "P0",
+      "runtime_contract_ref_required": true,
+      "runtime_implementation_exported": false,
+      "receiving_repository_local_runtime_required": true,
+      "second_runtime_forbidden": true,
+      "runtime_contract_ref_exact": "Q.SS.STD.P0.CONTRACT.RUNTIME_CORE@V0135"
+    },
+    "registry_projection_rules": {
+      "extraction_profile_registered_through": "business_registry_register",
+      "extraction_profile_read_through": "business_registry_lookup",
+      "business_operation_runtime_invocation_for_extraction_forbidden": true,
+      "dynamic_result_or_receipt_in_extraction_profile_forbidden": true
+    },
+    "external_handoff_boundary": {
+      "p1_outputs_static_extraction_authority_only": true,
+      "downstream_role_version_selection_owned_by_p2_standards": true,
+      "p1_formal_dependency_on_p2_forbidden": true,
+      "artifact_handoff_is_not_runtime_call": true,
+      "public_collections_are_non_authoritative_derived_projection": true,
+      "p2_provider_may_not_expand_surface": true
+    },
+    "source_declaration_vs_resolved_projection": {
+      "source_declaration": {
+        "capability_contract_ref_required": true,
+        "capability_contract_content_hash_may_be_null_only_when_profile_is_declared_inside_the_same_capability_contract_artifact": true,
+        "external_hash_resolution_marker_required_when_hash_is_null": true,
+        "source_integrity_ref_required": true
+      },
+      "resolved_projection": {
+        "capability_contract_ref_required_exact": true,
+        "capability_contract_content_hash_required_sha256_binding": true,
+        "hash_must_equal_external_exact_artifact_binding": true,
+        "unresolved_hash_forbidden": true
+      }
+    }
+  },
+  "contract_rule_set": {
+    "rule_set_id": "q.p1.business_runtime.contract_rules",
+    "rule_set_version": "V0125",
+    "rules": {
+      "P1-AUTH-102": {
+        "rule_id": "P1-AUTH-102",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/stage",
+        "assertion": "P1 is the single-domain Capability stage with role NONE and no second stage identity."
+      },
+      "P1-AUTH-103": {
+        "rule_id": "P1-AUTH-103",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/runtime_requirement_rules",
+        "assertion": "P1 and every receiving repository bind the exact local P0 Runtime contract, never export its implementation, and never create a second Runtime."
+      },
+      "P1-AUTH-104": {
+        "rule_id": "P1-AUTH-104",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/external_handoff_boundary",
+        "assertion": "P1 formal dependencies contain P0 only; P2 role/version selection remains P2-owned and no extraction path creates a P2 dependency."
+      },
+      "P1-AUTH-106": {
+        "rule_id": "P1-AUTH-106",
+        "rule_version": "V0113",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/object_relationships",
+        "assertion": "All local object references resolve exactly; the canonical business-object hierarchy is Capability then Operation under the current Naming authority; Interface remains an Operation-owned formal object outside the hierarchy, Module objects are absent, and the retained business_runtime Domain identity is a non-semantic legacy compatibility projection only."
+      },
+      "P1-AUTH-107": {
+        "rule_id": "P1-AUTH-107",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/concrete_profile_requirements/business_catalog",
+        "assertion": "A concrete P1 catalog contains at least one Capability, at least one Operation per Capability, and no empty Capability."
+      },
+      "P1-IFACE-101": {
+        "rule_id": "P1-IFACE-101",
+        "rule_version": "V0108",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/interface_profile",
+        "assertion": "The P1 Surface and Interface Kind catalogs are exact: CALL, HOOK, EVENT, REGISTRY with M1, M2, M3, M4, M5, M6, M7, and M8; REGISTRY_WATCH/M9 remains not applicable to the P1 framework."
+      },
+      "P1-IFACE-102": {
+        "rule_id": "P1-IFACE-102",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/interfaces",
+        "assertion": "Every P1 Interface preserves its exact Surface, Kind, Method, PATH, STATIC_MOUNT, and DYNAMIC_MOUNT fields, with disjoint layer sets."
+      },
+      "P1-IFACE-103": {
+        "rule_id": "P1-IFACE-103",
+        "rule_version": "V0108",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/outcome_contracts",
+        "assertion": "Every P1 Outcome catalog member, including EVENT publish/consume outcomes, is an exact discriminated union with one success variant or one StableError variant; EVENT success preserves separate Result, Evidence, and Receipt material."
+      },
+      "P1-OP-101": {
+        "rule_id": "P1-OP-101",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/call_methods",
+        "assertion": "All P1 CALL methods preserve their exact Request, Response, and StableError required field sets."
+      },
+      "P1-OP-102": {
+        "rule_id": "P1-OP-102",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/control_method_rules/formal_business_operation_type_forbidden",
+        "assertion": "A generic formal BusinessOperation runtime type is forbidden."
+      },
+      "P1-OP-103": {
+        "rule_id": "P1-OP-103",
+        "rule_version": "V0108",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/route_key_resolution_contract",
+        "assertion": "P1 binds route_key exactly to the previously verified GENERAL operation_ref Slot value and accepts only a consistent Capability/Operation/Interface route tuple. Missing, conflicting or caller-selected targets reject before P0 or any Operation attempt; direct Handler pointers are not route authority."
+      },
+      "P1-OP-104": {
+        "rule_id": "P1-OP-104",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/control_method_rules/one_concrete_operation_attempt_per_invocation",
+        "assertion": "Each invocation attempts its resolved concrete Operation at most once."
+      },
+      "P1-OP-105": {
+        "rule_id": "P1-OP-105",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/control_method_rules/authorization_precedes_operation_attempt",
+        "assertion": "Authorization completes before the concrete Operation attempt."
+      },
+      "P1-OP-106": {
+        "rule_id": "P1-OP-106",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/receipt_rules/receipt_created_after_outcome_finalized_before_return",
+        "assertion": "The execution Receipt is created after outcome finalization and before return."
+      },
+      "P1-OP-107": {
+        "rule_id": "P1-OP-107",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/receipt_rules/receipt_records_authoritative_outcome",
+        "assertion": "The execution Receipt binds the authoritative finalized Outcome."
+      },
+      "P1-OP-108": {
+        "rule_id": "P1-OP-108",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/receipt_rules/receipt_is_not_runtime_result",
+        "assertion": "Execution Receipt and RuntimeResult remain distinct types and identities."
+      },
+      "P1-EXT-102": {
+        "rule_id": "P1-EXT-102",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract",
+        "assertion": "runtime_contract_ref is the only required extraction Runtime field and runtime_requirement_ref is forbidden."
+      },
+      "P1-PUB-101": {
+        "rule_id": "P1-PUB-101",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/public_boundary_rules",
+        "assertion": "Every public Operation is owned, registered, and backed by the exact Handler and test projection."
+      },
+      "P1-PUB-102": {
+        "rule_id": "P1-PUB-102",
+        "rule_version": "V0108",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/public_boundary_rules",
+        "assertion": "Every projected public Interface is active, owned, preserves Surface/Kind/Method/three-layer classification."
+      },
+      "P1-PUB-103": {
+        "rule_id": "P1-PUB-103",
+        "rule_version": "V0108",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/public_boundary_rules",
+        "assertion": "Projected public Request, Response, StableError, Outcome and transitive public Type closure resolve exactly from the selected Capability Contract Interfaces; duplicated or independently inferred payload semantics are forbidden."
+      },
+      "P1-PUB-104": {
+        "rule_id": "P1-PUB-104",
+        "rule_version": "V0108",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/public_boundary_rules",
+        "assertion": "Direct Handler export, inferred public APIs, code-discovered public surfaces, AI-expanded public surfaces are forbidden."
+      },
+      "P1-DEP-101": {
+        "rule_id": "P1-DEP-101",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/dependency_closure_rules",
+        "assertion": "Dependency classification uses the exact four kinds; every dependency is classified once and dependency_refs equals the classification union."
+      },
+      "P1-DEP-102": {
+        "rule_id": "P1-DEP-102",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/dependency_closure_rules",
+        "assertion": "Every dependency is exact and versioned; implicit and circular dependencies are forbidden."
+      },
+      "P1-REG-101": {
+        "rule_id": "P1-REG-101",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/registry_projection_rules",
+        "assertion": "Extraction Profiles are registered through business_registry_register and read through business_registry_lookup."
+      },
+      "P1-REG-102": {
+        "rule_id": "P1-REG-102",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/registry_projection_rules",
+        "assertion": "Static extraction performs no business Operation invocation and contains no dynamic Result or Receipt material."
+      },
+      "P1-HAND-101": {
+        "rule_id": "P1-HAND-101",
+        "rule_version": "V0108",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/capability_extraction_contract/external_handoff_boundary",
+        "assertion": "P1 outputs static extraction authority only: exact Capability Contract ref/hash, and derived public closure; artifact handoff is never a runtime call and P1 does not publish or mount P2."
+      },
+      "P1-PHY-101": {
+        "rule_id": "P1-PHY-101",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/physical_model/p0_baseline_unchanged",
+        "assertion": "P1 generation and implementation leave the P0 baseline unchanged."
+      },
+      "P1-PHY-105": {
+        "rule_id": "P1-PHY-105",
+        "rule_version": "V0107",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/concrete_profile_requirements/directory_projection/optional_role_materialization",
+        "assertion": "An optional Operation role file exists only when the owning Operation explicitly declares that role; line-count splitting, empty placeholders, undeclared role files, and handler duplication of delegated role semantics are forbidden."
+      },
+      "P1-PHY-107": {
+        "rule_id": "P1-PHY-107",
+        "rule_version": "V0100",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/concrete_profile_requirements/directory_projection/operation_projection",
+        "assertion": "Every concrete P1 Capability Operation projects source at src/p1/<capability_id>/<operation_id>/handler.ts and its required test at tests/p1/<capability_id>/<operation_id>/handler.test.ts; the current P1 DRT must expose both governed expressions without adding Domain, Module, or operations intermediate levels."
+      },
+      "P1-SKL-101": {
+        "rule_id": "P1-SKL-101",
+        "rule_version": "V0112",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/concrete_profile_requirements/fixed_skeleton_overlay_boundary",
+        "assertion": "P1 fixed framework leaves are Skeleton authority; concrete business semantics enter only through declared Capability/Operation overlay slots and cannot mutate Skeleton-owned leaves."
+      },
+      "P1-SKL-102": {
+        "rule_id": "P1-SKL-102",
+        "rule_version": "V0112",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/concrete_profile_requirements/fixed_skeleton_overlay_boundary/unchanged_skeleton_leaf_hash_reuse_required",
+        "assertion": "A Capability/Operation-only change reuses every unchanged P1 Skeleton leaf by exact hash and rematerializes only affected overlay leaves."
+      },
+      "P1-EVT-101": {
+        "rule_id": "P1-EVT-101",
+        "rule_version": "V0102",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/event_execution_realization/interface_binding",
+        "assertion": "Every declared EVENT Interface uses the same exact source Interface and Operation refs bound through predeclared GENERAL SlotRefs before P1 dispatch; transport, channel, caller, payload, Function/Handler pointer and code inference cannot select or override that Operation."
+      },
+      "P1-EVT-102": {
+        "rule_id": "P1-EVT-102",
+        "rule_version": "V0102",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/event_execution_realization/consume_dispatch",
+        "assertion": "EVENT_CONSUME retains consume_business_event only as its declared P1 execution entry; it executes the previously slot-bound existing Capability Operation through P0, without creating a process-event wrapper Operation or selecting a target through a Function/Handler pointer."
+      },
+      "P1-EVT-103": {
+        "rule_id": "P1-EVT-103",
+        "rule_version": "V0103",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/event_execution_realization/listener_transport_boundary",
+        "assertion": "P1 owns only the native EVENT framework binding and dispatch boundary. Persistent listener connection, reconnect and bootstrap are not P1 or Repository Skeleton semantics; they may be owned only by an exact Capability Contract that explicitly declares listener runtime lifecycle and must execute inside the existing P0 Runtime. Transport may not transform event input, select the business Operation, create a second Runtime, or expand P0 with EVENT Interfaces."
+      },
+      "P1-OVR-101": {
+        "rule_id": "P1-OVR-101",
+        "rule_version": "V0102",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog",
+        "assertion": "Every Capability overlay binds only the existing 12 GENERAL and 18 RUNTIME SlotRef identities with the declared source class, source fact and binding phase. No code, AI, field name, runtime sample, database inference or Function/Handler pointer may substitute for an exact Source-to-SlotRef binding."
+      },
+      "P1-OVR-102": {
+        "rule_id": "P1-OVR-102",
+        "rule_version": "V0103",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots",
+        "assertion": "Only the exact matching GENERAL source fact from the exact selected GENERAL source export may fill a predeclared GENERAL SlotRef. Contract Ref/Hash remain required as an exact external source integrity binding in general_slot_binding_contract, outside the Slot catalog. Instance, caller, runtime and Function/Handler values cannot supply or override GENERAL business identity."
+      },
+      "P1-OVR-103": {
+        "rule_id": "P1-OVR-103",
+        "rule_version": "V0101",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/runtime_slots",
+        "assertion": "RUNTIME_SLOT values come exclusively from each exact P1/P0 runtime source at its declared binding phase, including separately declared static runtime slots. They do not become GENERAL/INSTANCE facts; execution Function/Handler identity does not establish an Interface-to-Operation semantic binding."
+      },
+      "P1-OVR-104": {
+        "rule_id": "P1-OVR-104",
+        "rule_version": "V0101",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/route_key_resolution_contract",
+        "assertion": "P1 is the sole route_key authority for business_operation_invoke and deterministically binds route_key to the exact operation_ref bytes from the already-bound Capability GENERAL operation slot; hash, concatenation, prefix, suffix, alias and caller-selected route identities are forbidden, and any route tuple mismatch rejects before any Operation attempt."
+      },
+      "P1-IFACE-104": {
+        "rule_id": "P1-IFACE-104",
+        "rule_version": "V0101",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/concrete_interface_framework_anchor_crosswalk",
+        "assertion": "Each declared concrete Capability Interface resolves by exact Surface/Kind to exactly one preexisting P1 Framework Interface; the source method_ref remains Capability-owned and the framework entry method_ref is execution metadata, never a target-selection or direct Function/Handler connector. The existing EVENT method-equality rule remains applicable."
+      },
+      "P1-IFACE-105": {
+        "rule_id": "P1-IFACE-105",
+        "rule_version": "V0103",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0192#/dynamic_variable_connection_contract",
+        "assertion": "Before implementation generation, the one Surface/Kind-selected existing Framework Interface is bound by exact Capability GENERAL source facts to the 12 predeclared P1 Slot types (6 Capability, 2 Operation, 4 Interface) and the one matching owner Operation ref. The Interface Operation context reuses the same Operation Slot. Refs and source integrity are verified separately; zero or multiple matches and missing or mismatched source, target, carrier or phase fail closed. PATH, STATIC_MOUNT and DYNAMIC_MOUNT remain disjoint; no adapter, bridge, wrapper or second Runtime repairs the link."
+      },
+      "P1-OVR-105": {
+        "rule_id": "P1-OVR-105",
+        "rule_version": "V0102",
+        "source_ref": "Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME#/overlay_slot_catalog/capability_general_slots/operation_ref",
+        "assertion": "The existing operation_ref CAPABILITY_GENERAL_SLOT accepts the exact operation_ref fact only through the current BUSINESS_CAPABILITY M03 GENERAL source contexts operation_identity/ONE_PER_OPERATION and interface_identity/ONE_PER_INTERFACE; the interface-context value must equal the bound Operation operation_ref, and no second operation_ref slot or field-name inference is authorized."
+      }
+    }
+  }
+}

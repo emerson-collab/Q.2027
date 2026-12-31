@@ -1,0 +1,51 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "#q/p0/runtime_contract": [
+        "p0/code/runtime_contract.ts"
+      ],
+      "#q/p1/business_runtime/*": [
+        "p1/runtime/code/*"
+      ],
+      "#q/p1/*": [
+        "p1/*"
+      ],
+      "#q/p2/*": [
+        "p2/*"
+      ],
+      "#q/p3/*": [
+        "p3/*"
+      ],
+      "#q/p4/*": [
+        "p4/*"
+      ]
+    },
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "p0/**/*.ts",
+    "p1/**/*.ts",
+    "p2/**/*.ts",
+    "p3/**/*.ts",
+    "p4/**/*.ts",
+    "repository/**/*.ts"
+  ]
+}

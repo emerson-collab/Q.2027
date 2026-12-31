@@ -1,0 +1,187 @@
+# P2 NEXT · 01.MOUNT_SLOT_BINDING
+stage: P2
+module_id: mount_slot_binding
+purpose: 连接已声明的来源、MOUNT 与目标 Slot。
+mount_slot_catalog_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog
+mount_slot_value_projection:
+  produced_binding_set_ref: '#/function_semantics/resolve_mount_slots/returns/mount_bindings'
+  mount_slot_catalog_ref: '#/mount_slot_catalog_ref'
+  selected_value_members:
+  - expose_bindings
+  - consume_bindings
+slot_edge_contract:
+  edge_fields:
+  - from_slot_ref
+  - to_slot_ref
+  binding_directions:
+  - expose_bindings
+  - consume_bindings
+  expose_hops:
+  - OWNER_SOURCE_TO_MOUNT
+  - MOUNT_TO_P2_INPUT
+  consume_hops:
+  - P2_OUTPUT_TO_MOUNT
+  - MOUNT_TO_LOCAL_TARGET
+operations:
+  resolve_mount_slots:
+    parameters:
+      declarations:
+        type: P2MountSlotDeclarations
+        source: CALL_INPUT
+      source_slot_catalog:
+        type: ExactOwnerSlotCatalog
+        source: CALL_INPUT
+      target_slot_catalog:
+        type: ExactTargetSlotCatalog
+        source: CALL_INPUT
+      m06_source_catalog:
+        type: P1SpecP2MountSourceSlotCatalog
+        source_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/output_slots/SOURCE_CATALOG
+        binding_role: SOURCE_EVIDENCE_NOT_RESOLVED_MOUNT
+      m06_validation:
+        type: ExactP1SpecMountValidationEvidence
+        source_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/output_slots/VALIDATION
+        binding_role: SOURCE_EVIDENCE_NOT_RESOLVED_MOUNT
+    returns:
+      mount_bindings:
+        type: ResolvedP2MountSlotBindingSet
+        source_ref: '#/function_semantics/resolve_mount_slots/returns/mount_bindings'
+    execution:
+      function_ref: '#/function_semantics/resolve_mount_slots'
+function_semantics:
+  resolve_mount_slots:
+    variables:
+      matched_edges:
+        type: DeclaredExactSlotEdges
+        producer_step_ref: '#/function_semantics/resolve_mount_slots/execution/ordered_business_steps/1'
+      validated_edges:
+        type: TypedTwoHopSlotEdgesByDirection
+        producer_step_ref: '#/function_semantics/resolve_mount_slots/execution/ordered_business_steps/2'
+      mount_bindings:
+        type: ResolvedP2MountSlotBindingSet
+        producer_step_ref: '#/function_semantics/resolve_mount_slots/execution/ordered_business_steps/3'
+    returns:
+      mount_bindings:
+        type: ResolvedP2MountSlotBindingSet
+        source_ref: '#/function_semantics/resolve_mount_slots/variables/mount_bindings'
+    execution:
+      input_bindings:
+      - '#/operations/resolve_mount_slots/parameters/declarations'
+      - '#/operations/resolve_mount_slots/parameters/source_slot_catalog'
+      - '#/operations/resolve_mount_slots/parameters/target_slot_catalog'
+      - '#/operations/resolve_mount_slots/parameters/m06_source_catalog'
+      - '#/operations/resolve_mount_slots/parameters/m06_validation'
+      ordered_business_steps:
+      - order: 1
+        action: VALIDATE_DECLARED_MOUNT_SLOT_TYPES_AND_DIRECTIONS
+        input_bindings:
+        - '#/operations/resolve_mount_slots/parameters/declarations'
+        - '#/mount_slot_catalog_ref'
+        - '#/operations/resolve_mount_slots/parameters/m06_source_catalog'
+        - '#/operations/resolve_mount_slots/parameters/m06_validation'
+        on_failure: NO_RESOLVED_CONNECTION
+      - order: 2
+        action: MATCH_EXACT_SOURCE_MOUNT_TARGET_SLOT_EDGES
+        input_bindings:
+        - '#/operations/resolve_mount_slots/parameters/declarations'
+        - '#/operations/resolve_mount_slots/parameters/source_slot_catalog'
+        - '#/operations/resolve_mount_slots/parameters/target_slot_catalog'
+        output_bindings:
+        - '#/function_semantics/resolve_mount_slots/variables/matched_edges'
+        on_failure: NO_RESOLVED_CONNECTION
+      - order: 3
+        action: VALIDATE_TWO_HOPS_DIRECTION_TYPE_AND_SOURCE_CATEGORY
+        input_bindings:
+        - '#/function_semantics/resolve_mount_slots/variables/matched_edges'
+        - '#/operations/resolve_mount_slots/parameters/declarations'
+        - '#/capability_endpoint_contract'
+        output_bindings:
+        - '#/function_semantics/resolve_mount_slots/variables/validated_edges'
+        on_failure: NO_RESOLVED_CONNECTION
+        capability_validation_ref: '#/capability_endpoint_contract'
+      - order: 4
+        action: PROJECT_EXACT_CATEGORY_AND_CAPABILITY_BINDING_SETS
+        input_bindings:
+        - '#/function_semantics/resolve_mount_slots/variables/validated_edges'
+        output_bindings:
+        - '#/function_semantics/resolve_mount_slots/variables/mount_bindings'
+        on_failure: NO_RESOLVED_CONNECTION
+      output_bindings:
+      - '#/function_semantics/resolve_mount_slots/returns/mount_bindings'
+    failure_semantics: 缺少或不匹配的 Slot 不返回成功绑定。
+fixed_rules:
+  mount_slot_resolution:
+    rule_id: P2-MSB-001
+    rule_version: V0002
+    sequence: 1
+    predicate:
+      type: p2_mount_two_hop_slot_connection
+      params:
+        sources:
+        - '#/mount_slot_catalog_ref'
+        - '#/operations/resolve_mount_slots/parameters/m06_source_catalog'
+        - '#/operations/resolve_mount_slots/parameters/m06_validation'
+        - '#/slot_edge_contract'
+        - '#/mount_slot_value_projection'
+        - '#/operations/resolve_mount_slots/parameters/declarations'
+        - '#/operations/resolve_mount_slots/parameters/source_slot_catalog'
+        - '#/operations/resolve_mount_slots/parameters/target_slot_catalog'
+        - '#/provider_owner_endpoint_authority'
+        function_refs:
+        - '#/function_semantics/resolve_mount_slots'
+        variable_refs:
+        - '#/function_semantics/resolve_mount_slots/variables/matched_edges'
+        - '#/function_semantics/resolve_mount_slots/variables/validated_edges'
+        - '#/function_semantics/resolve_mount_slots/variables/mount_bindings'
+        - '#/function_semantics/resolve_mount_slots/returns/mount_bindings'
+        - '#/operations/resolve_mount_slots/returns/mount_bindings'
+        condition: 每个数据或能力绑定必须匹配既有来源、MOUNT 与目标 Slot 的类型和方向，并完整投影到返回值。
+        checks:
+          four_mount_slot_types_exact: true
+          all_edges_resolve_to_declared_slot_refs: true
+          source_catalog_matches_declared_p1_p0_slot_sources: true
+          expose_and_consume_each_have_exact_two_hops: true
+          each_two_hop_pair_uses_same_mount_slot_ref: true
+          source_target_types_and_directions_match: true
+          matched_edges_all_validated_without_loss: true
+          validated_edges_all_present_in_returned_mount_bindings: true
+          output_binding_set_contains_no_undeclared_edges: true
+          returned_slot_values_match_mount_bindings: true
+          missing_ambiguous_or_wrong_type_edge_has_no_successful_output: true
+          source_field_name_never_substitutes_for_slot_ref: true
+          p1_general_fact_not_implicitly_static_material: true
+          runtime_exposure_uses_already_produced_output: true
+          capability_without_next_slot_endpoints_returns_no_connection: true
+          owner_authority_is_independent_of_committed_publication: true
+          provider_and_receiving_endpoints_match_independent_authorized_declarations: true
+capability_endpoint_contract:
+  mount_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/CAPABILITY
+  expose_bindings:
+    hop_1:
+    - EXACT_AUTHORIZED_PROVIDER_P1_OUTPUT
+    - Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/CAPABILITY
+    hop_2:
+    - Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/CAPABILITY
+    - 02.DATA_DECLARATION_AND_GENERATION.yaml#/mount_input_slots/CAPABILITY
+    value_type: CapabilityPublicationBinding
+  consume_bindings:
+    hop_1:
+    - 04.DATA_RECEPTION_AND_ACCESS.yaml#/mount_output_slots/CAPABILITY
+    - Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/CAPABILITY
+    hop_2:
+    - Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/CAPABILITY
+    - EXACT_AUTHORIZED_RECEIVING_P1_INPUT
+    value_type: ActiveMountMemberBinding
+  external_endpoints: 从精确且已验真的 Provider P1 Owner 和接收域 P1 Owner 目录各解析唯一声明，以独立 Owner 来源核对授权，并逐跳核对 Slot ref、OUTPUT→INPUT、类型与同一
+    M06 Slot。
+  result_boundary: 任一已请求方向端点缺失、多解、错类型、目录不能认证或两跳跨用不同 Slot 时均 NO_RESOLVED_CONNECTION；适配器给出的自洽边和短字段名不足以证明规范端点。解析的边本身不授权发布、激活或执行。
+  external_endpoint_authority_ref: '#/provider_owner_endpoint_authority'
+provider_owner_endpoint_authority:
+  m06_role: M06 声明中间 MOUNT Slot 及类型，Owner 声明外侧端点。仍按同一个 M06 CAPABILITY Slot 校验双向两跳。
+  provider_authority_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/capability_extraction_contract/external_handoff_boundary
+  provider_source: Provider 域 P1 Owner 的独立已验证静态提取来源绑定是出向声明权威。出向 OUTPUT 必须可从精确 Owner 目录唯一解析、属于该 Capability 且由实际投影声明。先验证源身份、静态提取源码完整性引用与
+    实际投影的提取来源，再核对实际 Slot ref、类型及方向。
+  authorized_projection_ref: 02.DATA_DECLARATION_AND_GENERATION.yaml#/publication_wire_format/provider_endpoint_projection
+  publication_role: 可通过同一 publication 通路交付授权声明的不可变投影。P2 已提交副本及其哈希只能证明该投影交付与完整性，出向声明的权威继续由独立 Owner 来源证明。不得超出实际投影声明的范围或新增外部注册表。
+  receiving_source: 接收域 P1 Owner 的独立且已认证的声明目录提供精确消费 INPUT 和预声明依赖。目录内的目标、Owner Capability、接收 Operation 与 local dependency 来自接收域；Provider、publication、运输方与持久化状态不能创设这些声明。
+  no_success: 目录原件、授权、来源或唯一端点证明缺失，或 M02/M04、M06 及 Owner 端点任一精确核对失败时，NO_RESOLVED_CONNECTION。

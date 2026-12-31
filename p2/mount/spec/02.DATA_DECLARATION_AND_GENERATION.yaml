@@ -1,0 +1,743 @@
+# P2 NEXT · 02.DATA_DECLARATION_AND_GENERATION
+mount_slot_catalog_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog
+purpose: 从 MOUNT 分类输入生成并提交完整三文件集合。 能力发布经独立 CAPABILITY Slot 提交并交给 M03。
+module_id: data_declaration_and_generation
+mount_input_slots:
+  STATIC:
+    slot_ref: '#/mount_input_slots/STATIC'
+    from_mount_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/STATIC
+    value_type: ResolvedCategoryExposeBindings
+  DYNAMIC:
+    slot_ref: '#/mount_input_slots/DYNAMIC'
+    from_mount_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/DYNAMIC
+    value_type: ResolvedCategoryExposeBindings
+  RUNTIME:
+    slot_ref: '#/mount_input_slots/RUNTIME'
+    from_mount_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/RUNTIME
+    value_type: ResolvedCategoryExposeBindings
+  CAPABILITY:
+    slot_ref: '#/mount_input_slots/CAPABILITY'
+    from_mount_slot_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/p2_mount_spec_source_generator/mount_slot_catalog/CAPABILITY
+    direction: INPUT
+    value_type: CapabilityPublicationBinding
+    consumed_by_ref: '#/operations/publish_capability'
+mount_output_slots:
+  COMMITTED_TRIAD:
+    slot_ref: '#/mount_output_slots/COMMITTED_TRIAD'
+    value_type: DataTriadRealizationResult
+    source_value_ref: '#/function_semantics/realize_data_triad/returns/realization_result'
+    to_slot_ref: 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml#/mount_duplex_slots/OUTBOUND_COMMITTED_SET
+  COMMITTED_CAPABILITY_PUBLICATION:
+    slot_ref: '#/mount_output_slots/COMMITTED_CAPABILITY_PUBLICATION'
+    value_type: CommittedCapabilityPublication
+    source_value_ref: '#/function_semantics/publish_capability/returns/result'
+    to_slot_ref: 03.UNIFIED_BIDIRECTIONAL_EXCHANGE.yaml#/mount_duplex_slots/OUTBOUND_CAPABILITY_PUBLICATION
+mount_source_contract:
+  source_slot_refs:
+  - '#/mount_input_slots/STATIC'
+  - '#/mount_input_slots/DYNAMIC'
+  - '#/mount_input_slots/RUNTIME'
+data_categories:
+  STATIC: static.json
+  DYNAMIC: dynamic.json
+  RUNTIME: runtime.json
+category_handlers:
+  STATIC: '#/operations/expose_static_data'
+  DYNAMIC: '#/operations/expose_dynamic_data'
+  RUNTIME: '#/operations/expose_runtime_data'
+operations:
+  expose_static_data:
+    implementation_ref: src/p2/data_declaration_and_generation/expose_static_data/handler.ts#handler
+    parameters:
+      request:
+        type: P2OperationRequest
+        source: EXPLICIT_INPUT
+      dependencies:
+        type: DataExposureDependencies
+        source: EXPLICIT_INPUT
+      category_mount_bindings:
+        type: ResolvedCategoryExposeBindings
+        source_slot_ref: '#/mount_input_slots/STATIC'
+    returns:
+      response:
+        type: P2OperationResponse
+        fields:
+          runtime_result:
+            result_kind: DATA_EXPOSURE
+            data_category: STATIC
+            material_envelope: MaterialEnvelope
+    execution:
+      input_bindings:
+      - '#/operations/expose_static_data/parameters/request'
+      - '#/operations/expose_static_data/parameters/dependencies'
+      - '#/operations/expose_static_data/parameters/category_mount_bindings'
+      ordered_business_steps:
+      - order: 1
+        function_ref: src/p2/data_declaration_and_generation/expose_static_data/handler.ts#handler
+        on_failure: NO_MATERIAL_ENVELOPE
+      output_bindings:
+      - '#/operations/expose_static_data/returns/response'
+  expose_dynamic_data:
+    implementation_ref: src/p2/data_declaration_and_generation/expose_dynamic_data/handler.ts#handler
+    parameters:
+      request:
+        type: P2OperationRequest
+        source: EXPLICIT_INPUT
+      dependencies:
+        type: DataExposureDependencies
+        source: EXPLICIT_INPUT
+      category_mount_bindings:
+        type: ResolvedCategoryExposeBindings
+        source_slot_ref: '#/mount_input_slots/DYNAMIC'
+    returns:
+      response:
+        type: P2OperationResponse
+        fields:
+          runtime_result:
+            result_kind: DATA_EXPOSURE
+            data_category: DYNAMIC
+            material_envelope: MaterialEnvelope
+    execution:
+      input_bindings:
+      - '#/operations/expose_dynamic_data/parameters/request'
+      - '#/operations/expose_dynamic_data/parameters/dependencies'
+      - '#/operations/expose_dynamic_data/parameters/category_mount_bindings'
+      ordered_business_steps:
+      - order: 1
+        function_ref: src/p2/data_declaration_and_generation/expose_dynamic_data/handler.ts#handler
+        on_failure: NO_MATERIAL_ENVELOPE
+      output_bindings:
+      - '#/operations/expose_dynamic_data/returns/response'
+  expose_runtime_data:
+    implementation_ref: src/p2/data_declaration_and_generation/expose_runtime_data/handler.ts#handler
+    parameters:
+      request:
+        type: P2OperationRequest
+        source: EXPLICIT_INPUT
+      dependencies:
+        type: DataExposureDependencies
+        source: EXPLICIT_INPUT
+      category_mount_bindings:
+        type: ResolvedCategoryExposeBindings
+        source_slot_ref: '#/mount_input_slots/RUNTIME'
+    returns:
+      response:
+        type: P2OperationResponse
+        fields:
+          runtime_result:
+            result_kind: DATA_EXPOSURE
+            data_category: RUNTIME
+            material_envelope: MaterialEnvelope
+    execution:
+      input_bindings:
+      - '#/operations/expose_runtime_data/parameters/request'
+      - '#/operations/expose_runtime_data/parameters/dependencies'
+      - '#/operations/expose_runtime_data/parameters/category_mount_bindings'
+      ordered_business_steps:
+      - order: 1
+        function_ref: src/p2/data_declaration_and_generation/expose_runtime_data/handler.ts#handler
+        on_failure: NO_MATERIAL_ENVELOPE
+      output_bindings:
+      - '#/operations/expose_runtime_data/returns/response'
+  realize_data_triad:
+    implementation_ref: src/p2/data_declaration_and_generation/realize_data_triad/handler.ts#handler
+    parameters:
+      input:
+        type: DataTriadRealizationInput
+        source: CALL_INPUT
+        binding_execution_members:
+        - request
+        - dependencies
+      store:
+        type: DataTriadStore
+        source: CALL_INPUT
+      mount_bindings:
+        type: ResolvedDataMountExposeSlotSet
+        source_slot_group_ref: '#/mount_source_contract/source_slot_refs'
+    returns:
+      realization_result:
+        type: DataTriadRealizationResult
+        source_ref: '#/function_semantics/realize_data_triad/returns/realization_result'
+    execution:
+      function_ref: '#/function_semantics/realize_data_triad'
+  publish_capability:
+    parameters:
+      capability_binding:
+        type: CapabilityPublicationBinding
+        source_slot_ref: '#/mount_input_slots/CAPABILITY'
+      authority:
+        type: ExactProviderPublicationAuthority
+        source: EXACT_GOVERNED_INPUT
+    returns:
+      result:
+        type: CommittedCapabilityPublication
+        source_ref: '#/function_semantics/publish_capability/returns/result'
+    execution:
+      function_ref: '#/function_semantics/publish_capability'
+    contract_ref: '#/capability_publication_contract'
+function_semantics:
+  realize_data_triad:
+    implementation_ref: src/p2/data_declaration_and_generation/realize_data_triad/handler.ts#handler
+    return_slot_ref: '#/mount_output_slots/COMMITTED_TRIAD'
+    returns:
+      realization_result:
+        type: DataTriadRealizationResult
+        source_ref: '#/function_semantics/realize_data_triad/variables/realization_result'
+    variables:
+      binding_index:
+        type: BindingIndex
+        producer_step_ref: '#/function_semantics/realize_data_triad/execution/ordered_business_steps/0'
+      exposure_results:
+        type: MaterialEnvelopeByBinding
+        producer_step_ref: '#/function_semantics/realize_data_triad/execution/ordered_business_steps/1'
+      file_results:
+        type: OrderedTriadFileResults
+        producer_step_ref: '#/function_semantics/realize_data_triad/execution/ordered_business_steps/2'
+      readback_hashes:
+        type: OrderedFileHashes
+        producer_step_ref: '#/function_semantics/realize_data_triad/execution/ordered_business_steps/3'
+      triad_set_hash:
+        type: Sha256Digest
+        producer_step_ref: '#/function_semantics/realize_data_triad/execution/ordered_business_steps/4'
+      realization_result:
+        type: DataTriadRealizationResult
+        producer_step_ref: '#/function_semantics/realize_data_triad/execution/ordered_business_steps/5'
+    preconditions:
+    - input.bindings and input.binding_executions exactly match mount_bindings.
+    - Generate three files, including empty categories.
+    execution:
+      input_bindings:
+      - '#/operations/realize_data_triad/parameters/input'
+      - '#/operations/realize_data_triad/parameters/mount_bindings'
+      - '#/category_handlers'
+      - '#/operations/realize_data_triad/parameters/store'
+      ordered_business_steps:
+      - order: 1
+        action: MATCH_DECLARED_BINDINGS
+        input_bindings:
+        - '#/operations/realize_data_triad/parameters/input'
+        - '#/operations/realize_data_triad/parameters/mount_bindings'
+        output_bindings:
+        - '#/function_semantics/realize_data_triad/variables/binding_index'
+        on_failure: NO_SUCCESS_RETURN
+      - order: 2
+        action: EXECUTE_EXACT_CATEGORY_HANDLER_ONCE_PER_BINDING
+        input_bindings:
+        - '#/function_semantics/realize_data_triad/variables/binding_index'
+        - '#/operations/realize_data_triad/parameters/input'
+        - '#/category_handlers'
+        output_bindings:
+        - '#/function_semantics/realize_data_triad/variables/exposure_results'
+        on_failure: NO_SUCCESS_RETURN
+      - order: 3
+        action: SERIALIZE_ALL_THREE_CANONICAL_JSON_FILES
+        input_bindings:
+        - '#/function_semantics/realize_data_triad/variables/binding_index'
+        - '#/function_semantics/realize_data_triad/variables/exposure_results'
+        output_bindings:
+        - '#/function_semantics/realize_data_triad/variables/file_results'
+        on_failure: NO_SUCCESS_RETURN
+      - order: 4
+        action: WRITE_ALL_FILES_AND_EXACT_HASH_READBACK
+        input_bindings:
+        - '#/function_semantics/realize_data_triad/variables/file_results'
+        - '#/operations/realize_data_triad/parameters/store'
+        output_bindings:
+        - '#/function_semantics/realize_data_triad/variables/readback_hashes'
+        on_failure: NO_SUCCESS_RETURN
+      - order: 5
+        action: COMPUTE_HASH_OF_ORDERED_FILE_HASH_TUPLE
+        input_bindings:
+        - '#/function_semantics/realize_data_triad/variables/readback_hashes'
+        - '#/operations/realize_data_triad/parameters/store'
+        output_bindings:
+        - '#/function_semantics/realize_data_triad/variables/triad_set_hash'
+        on_failure: NO_SUCCESS_RETURN
+      - order: 6
+        action: ATOMICALLY_COMMIT_WHOLE_SET_LAST
+        input_bindings:
+        - '#/function_semantics/realize_data_triad/variables/triad_set_hash'
+        - '#/function_semantics/realize_data_triad/variables/readback_hashes'
+        - '#/operations/realize_data_triad/parameters/store'
+        output_bindings:
+        - '#/function_semantics/realize_data_triad/variables/realization_result'
+        on_failure: KEEP_PREVIOUS_COMMITTED_SET
+      output_bindings:
+      - '#/function_semantics/realize_data_triad/returns/realization_result'
+    failure_semantics: 三文件写入、回读或提交失败不返回成功，保留原已提交集合。
+    wire_definition_ref: '#/data_wire_format'
+  publish_capability:
+    variables:
+      verified_source:
+        producer_step_ref: '#/function_semantics/publish_capability/execution/ordered_business_steps/0'
+      material_set:
+        producer_step_ref: '#/function_semantics/publish_capability/execution/ordered_business_steps/1'
+      committed_publication:
+        producer_step_ref: '#/function_semantics/publish_capability/execution/ordered_business_steps/2'
+    returns:
+      result:
+        type: CommittedCapabilityPublication
+        source_ref: '#/function_semantics/publish_capability/variables/committed_publication'
+        target_slot_ref: '#/mount_output_slots/COMMITTED_CAPABILITY_PUBLICATION'
+    execution:
+      input_bindings:
+      - '#/operations/publish_capability/parameters/capability_binding'
+      - '#/operations/publish_capability/parameters/authority'
+      ordered_business_steps:
+      - order: 1
+        action: 核验 CAPABILITY 出向两跳、Provider 权威、Capability Contract ref/hash、Q Interface 与发布声明
+        input_bindings:
+        - '#/operations/publish_capability/parameters/capability_binding'
+        - '#/operations/publish_capability/parameters/authority'
+        output_bindings:
+        - '#/function_semantics/publish_capability/variables/verified_source'
+        on_failure: NO_COMMITTED_PUBLICATION
+      - order: 2
+        action: create_material_set 内部物化精确实现材料和闭包，形成原语义的 artifact、内容哈希、locator 与 entry binding
+        input_bindings:
+        - '#/operations/publish_capability/parameters/capability_binding'
+        - '#/operations/publish_capability/parameters/authority'
+        - '#/function_semantics/publish_capability/variables/verified_source'
+        output_bindings:
+        - '#/function_semantics/publish_capability/variables/material_set'
+        on_failure: NO_COMMITTED_PUBLICATION
+      - order: 3
+        action: 持久写入实现材料并精确回读重算；用验证结果提交不可变 publication，精确回读其身份
+        input_bindings:
+        - '#/operations/publish_capability/parameters/capability_binding'
+        - '#/operations/publish_capability/parameters/authority'
+        - '#/function_semantics/publish_capability/variables/verified_source'
+        - '#/function_semantics/publish_capability/variables/material_set'
+        output_bindings:
+        - '#/function_semantics/publish_capability/variables/committed_publication'
+        on_failure: NO_COMMITTED_PUBLICATION
+      output_bindings:
+      - '#/function_semantics/publish_capability/returns/result'
+    wire_definition_ref: '#/publication_wire_format'
+fixed_rules:
+  category_partition:
+    rule_id: P2-DDG-001
+    rule_version: V0001
+    sequence: 1
+    predicate:
+      type: p2_category_partition
+      params:
+        sources:
+        - '#/mount_slot_catalog_ref'
+        - '#/mount_input_slots'
+        - '#/mount_source_contract'
+        - '#/category_handlers'
+        - '#/operations/expose_static_data/parameters/category_mount_bindings'
+        - '#/operations/expose_dynamic_data/parameters/category_mount_bindings'
+        - '#/operations/expose_runtime_data/parameters/category_mount_bindings'
+        - '#/operations/realize_data_triad/parameters/mount_bindings'
+        - '#/data_categories'
+        - '#/operations/realize_data_triad/parameters/input'
+        function_refs:
+        - '#/function_semantics/realize_data_triad'
+        - '#/operations/expose_static_data'
+        - '#/operations/expose_dynamic_data'
+        - '#/operations/expose_runtime_data'
+        variable_refs:
+        - '#/function_semantics/realize_data_triad/variables/binding_index'
+        - '#/function_semantics/realize_data_triad/variables/exposure_results'
+        - '#/operations/expose_static_data/returns/response/fields/runtime_result/material_envelope'
+        - '#/operations/expose_static_data/returns/response/fields/runtime_result/data_category'
+        - '#/operations/expose_static_data/returns/response'
+        - '#/operations/expose_dynamic_data/returns/response/fields/runtime_result/material_envelope'
+        - '#/operations/expose_dynamic_data/returns/response/fields/runtime_result/data_category'
+        - '#/operations/expose_dynamic_data/returns/response'
+        - '#/operations/expose_runtime_data/returns/response/fields/runtime_result/material_envelope'
+        - '#/operations/expose_runtime_data/returns/response/fields/runtime_result/data_category'
+        - '#/operations/expose_runtime_data/returns/response'
+        condition: 三类 Expose 的来源、结果与 MOUNT 分类 Slot 逐项一致。
+        checks:
+          binding_category_is_declared_and_unique: true
+          one_exposure_result_per_nonempty_binding: true
+          category_handlers_map_to_exact_expose_operations: true
+          exposure_results_match_dispatched_operation_responses: true
+          binding_execution_members_match_expose_operation_parameters: true
+          source_slot_to_category_binding_index_exact: true
+          missing_mount_edge_fails_before_handler: true
+          dynamic_source_revision_matches_declared_selection: true
+          handler_result_category_matches_binding: true
+          runtime_data_uses_preexisting_execution_facts: true
+  atomic_triad_commit:
+    rule_id: P2-DDG-002
+    rule_version: V0004
+    sequence: 2
+    predicate:
+      type: p2_atomic_triad_commit
+      params:
+        sources:
+        - '#/mount_input_slots'
+        - '#/mount_source_contract'
+        - '#/operations/realize_data_triad/parameters/mount_bindings'
+        - '#/operations/realize_data_triad/parameters/store'
+        - '#/data_categories'
+        - '#/operations/realize_data_triad/parameters/input'
+        - '#/data_wire_format'
+        - '#/provider_governed_data_json_triad_contract/owner_declaration_boundary'
+        - '#/provider_governed_data_json_triad_contract/materialization_integrity'
+        function_refs:
+        - '#/function_semantics/realize_data_triad'
+        variable_refs:
+        - '#/function_semantics/realize_data_triad/variables/exposure_results'
+        - '#/function_semantics/realize_data_triad/variables/file_results'
+        - '#/function_semantics/realize_data_triad/variables/readback_hashes'
+        - '#/function_semantics/realize_data_triad/variables/triad_set_hash'
+        - '#/function_semantics/realize_data_triad/variables/realization_result'
+        - '#/function_semantics/realize_data_triad/returns/realization_result'
+        - '#/operations/realize_data_triad/returns/realization_result'
+        condition: 从分类材料生成三文件并回读核对后，最后返回唯一提交结果。
+        checks:
+          all_files_written_before_readback: true
+          each_readback_hash_matches_written_hash: true
+          triad_hash_uses_ordered_file_hash_tuple: true
+          whole_set_commit_is_atomic_and_last: true
+          files_contain_only_declared_bindings_and_materials: true
+          binding_members_match_authenticated_runtime_owner_declaration: true
+          material_integrity_uses_exact_owning_profile: true
+          all_three_files_exist_including_empty_categories: true
+          capability_material_not_included_as_fourth_json: true
+          failed_commit_keeps_previous_current: true
+          file_record_bindings_and_material_envelopes_match_declared_wire_format: true
+          canonical_file_bytes_and_tuple_preimage_match_wire_definition: true
+          commit_evidence_binds_exact_source_and_generation: true
+provider_governed_data_json_triad_contract:
+  semantic_owner: P2.Provider.governed_data_exposure
+  binding_schema_ref: '#/data_wire_format/binding_record'
+  source_authority_ref: '#/provider_governed_data_json_triad_contract/owner_declaration_boundary'
+  owner_declaration_boundary:
+    authority: The exact authenticated Provider-domain data Owner supplies each authorized binding and its member relations.
+    runtime_facts: The declaration supplies exact binding, category, source, source revision, selection and declared member
+      values. Verify each against the Owner authority before materialization and retain the relation in the three-file projection.
+    no_substitution: Standard text defines the relations and checks. It cannot supply runtime Owner facts, authorize exposure,
+      infer a missing declaration from a carrier or manufacture an undeclared binding, selection or member.
+    failure: Missing, unverified, ambiguous or mismatched Owner declarations block materialization and exposure.
+  source_handoff_ref: '#/provider_governed_data_json_triad_contract/handoff_boundary'
+  handoff_boundary:
+    provider_chain:
+    - verified_runtime_owner_STATIC_DYNAMIC_RUNTIME_source_bindings
+    - P2.Provider.governed_data_exposure
+    - P2_owned_static_dynamic_runtime_json_materialization
+    - STATIC_DYNAMIC_RUNTIME_exposure
+    consumer_chain:
+    - provider_exposed_static_dynamic_runtime_json_or_exact_exposure_result
+    - P2.Consumer.governed_data_consumption
+    - governed_consumer_binding
+    - CONSUMPTION_COMPLETE
+    source_fact_ownership_preserved: true
+    p1_dependency_realization_required: false
+    governed_data_consumption_does_not_enter_capability_dependency_chain: true
+  partition_key: exact binding.data_category
+  canonical_file_count: 3
+  canonical_file_order:
+  - static.json
+  - dynamic.json
+  - runtime.json
+  canonical_file_set:
+    STATIC:
+      filename: static.json
+      data_category: STATIC
+      producer_operation: expose_static_data
+    DYNAMIC:
+      filename: dynamic.json
+      data_category: DYNAMIC
+      producer_operation: expose_dynamic_data
+    RUNTIME:
+      filename: runtime.json
+      data_category: RUNTIME
+      producer_operation: expose_runtime_data
+  file_projection_required_fields:
+  - capability_contract_ref
+  - capability_contract_content_hash
+  - p2_contract_ref
+  - data_category
+  - bindings
+  - material_envelopes
+  binding_projection:
+    binding_ref_unique: true
+    member_ref_unique_within_binding: true
+    canonical_binding_order: binding_ref_ASCENDING
+    canonical_member_order: member_ref_ASCENDING
+    every_declared_binding_projects_exactly_once: true
+    cross_category_binding_duplication_forbidden: true
+    undeclared_binding_invention_forbidden: true
+    category_inference_from_p1_PATH_STATIC_MOUNT_DYNAMIC_MOUNT_forbidden: true
+  empty_category_semantics:
+    file_still_required: true
+    bindings_must_equal_empty_list: true
+    material_envelopes_must_equal_empty_list: true
+    exposure_operation_invocation_required: false
+  materialization_integrity:
+    owning_profile_authority_ref: Q.SS.STD.META.CONTRACT.GOVERNED_DATA_MATERIAL@${CURRENT}#/provider_materialization_program
+    envelope_profile_ref: Q.SS.STD.META.CONTRACT.GOVERNED_DATA_MATERIAL@${CURRENT}#/local_protocol_schemas/material_envelope
+    mode_authority_ref: Q.SS.STD.META.CONTRACT.GOVERNED_DATA_MATERIAL@${CURRENT}#/material_representation_contract
+    profile_resolution: Resolve and verify the exact integrity_profile_ref and authorized materialization profile under the
+      owning source declaration. GOVERNED_DATA_MATERIAL governs the profile use and materialization. P2 still hashes its
+      own complete file bytes and ordered digest tuple under the P2 wire format.
+    canonical_serialization: UTF8_CANONICAL_JSON
+    content_hash_algorithm: SHA-256
+    durable_write_required_for_all_three_files: true
+    exact_hash_readback_required_for_all_three_files: true
+    triad_set_hash_algorithm: SHA256_CANONICAL_ORDERED_FILE_HASH_TUPLE
+    partial_triad_commit_or_current_pointer_forbidden: true
+    triad_commit_or_current_pointer_switch_atomic_and_last: true
+    wire_format_ref: '#/data_wire_format'
+  runtime_value_boundary:
+    RUNTIME_file_uses_only_already_produced_authorized_runtime_facts: true
+    provider_reexecution_only_to_manufacture_runtime_data_forbidden: true
+    instance_value_invention_or_snapshot_by_p2_forbidden: true
+  consumer_boundary:
+    consume_static_data_input: static.json_or_verified_STATIC_exposure
+    consume_dynamic_data_input: dynamic.json_or_verified_DYNAMIC_exposure
+    consume_runtime_data_input: runtime.json_or_verified_RUNTIME_exposure
+    p1_dependency_realization_required: false
+    consumption_may_end_after_governed_consumer_binding: true
+  file_names_are_p2_owned_material_representation_not_owner_binding_identity: true
+  q_interface_carrier_binding:
+    expose_static_data_request: input
+    expose_dynamic_data_request: input
+    expose_runtime_data_request: input
+    exposure_success_response: runtime_result
+    consume_static_data_request: input
+    consume_dynamic_data_request: input
+    consume_runtime_data_request: input
+    consumption_success_response: runtime_result
+    outcome_discriminator: outcome_type
+    failure: stable_error
+  realization_ref: '#/operations/realize_data_triad'
+capability_publication_contract:
+  provider_source_authority_ref: '#/publication_wire_format/publication_record/source_and_closure'
+  publication_artifact_binding_contract:
+    required_fields:
+    - artifact_ref
+    - content_hash
+    - provider_neutral_locator_binding
+    - entry_symbol_ref
+    artifact_ref_must_be_exact_logical_artifact_identity: true
+    content_hash_format: sha256:<64_lower_hex>
+    content_hash_binds_exact_executable_material_representation: true
+    provider_neutral_locator_binding_is_not_semantic_identity: true
+    entry_symbol_ref_identifies_the_callable_provider_export_within_the_exact_material: true
+    mutable_repository_path_without_exact_artifact_ref_and_hash_forbidden: true
+    provider_url_as_artifact_identity_forbidden: true
+    artifact_body_externalized_by_default: true
+    durable_write_and_hash_readback_required_before_publish_capability_response: true
+    caller_or_transport_may_not_supply_or_override_binding_after_publication: true
+  artifact_storage_boundary:
+    storage_is_transport_and_persistence_implementation_not_p2_semantic_authority: true
+    immutable_artifact_ref_and_exact_content_hash_required: true
+    provider_neutral_locator_binding_required: true
+    durable_write_and_exact_hash_readback_required_before_publication: true
+    database_persistence_meta_standard_dependency_required: false
+  publication_commit_boundary: 按 source_and_closure 核验 Provider P1 Owner 的已解析静态提取投影、精确 Capability Contract 原件与投影声明的完整接口及引用闭合。
+    保留精确 Q Interface。先持久写入并精确回读实现原件，再提交不可变且可按 publication_hash 精确取回的 publication。
+  immutable_publication_contents:
+  - exact_source_capability_contract_ref_and_hash
+  - declared_exact_q_interface_and_handoff
+  - publication_artifact_binding
+  - source_and_closure_evidence
+  visibility: 发布结果只证明 Provider 已提交；交换由 M03 单独发生，发送结果不证明远端已消费。
+  triad_boundary: 三文件 DATA 仍使用各自分类和提交；CAPABILITY 不写入三文件。
+  wire_format_ref: '#/publication_wire_format'
+  provider_endpoint_authority_ref: 01.MOUNT_SLOT_BINDING.yaml#/provider_owner_endpoint_authority
+data_wire_format:
+  canonical_profile:
+    ref: Q.SS.STD.META.CONTRACT.CAPABILITY_INSTANCE@${CURRENT}#/hash_model/canonical_hash_profile
+    projection: Adopt the canonical JSON serialization rules only. Encode validated JSON values as compact UTF-8 JSON without
+      BOM or trailing newline.
+    input_validation: Reject duplicate object keys before canonicalization, invalid UTF-8, values outside the profile and
+      undeclared members of closed P2 records.
+    serialization: UTF-16 code unit lexicographic object-key order, declared array order, ECMAScript JSON string escaping
+      and finite number form, with negative zero emitted as zero.
+  sha256_digest:
+    name: Sha256Digest
+    type: string
+    pattern: ^sha256:[0-9a-f]{64}$
+    digest_algorithm: SHA-256
+    raw_bytes_hash: SHA-256 of the exact independently obtained bytes, represented as Sha256Digest.
+    canonical_value_hash: SHA-256 of canonical_profile UTF-8 bytes of the stated JSON value, represented as Sha256Digest.
+    distinction: A semantic hash of an upstream parse cannot verify original bytes. Use the authority and input kind declared
+      for each field.
+  file_record:
+    closed_object: true
+    required_fields:
+      capability_contract_ref: Exact versioned Provider Capability Contract reference.
+      capability_contract_content_hash: Sha256Digest over the exact Provider Capability Contract source bytes.
+      p2_contract_ref: Exact selected P2 Contract ref for this committed set.
+      data_category: The exact STATIC, DYNAMIC or RUNTIME value required by the mapped filename.
+      bindings: Array of binding_record, sorted ascending by binding_ref in canonical UTF-16 order.
+      material_envelopes: Array of material_envelope_entry, sorted ascending by binding_ref then member_ref in canonical UTF-16
+        order.
+    canonical_file_bytes: Canonical JSON bytes of the validated closed file_record. The receiver compares the independently
+      re-encoded bytes with the complete received bytes before accepting the file.
+    file_content_hash: Raw bytes hash of the complete canonical file bytes obtained by durable read-back. Verification hashes
+      the complete originally received bytes as well.
+  binding_record:
+    closed_object: true
+    required_fields:
+      binding_ref: Exact identity of the source-declared governed-data binding.
+      data_category: Exact data_category of that binding and of the enclosing file.
+      source_ref: Exact source identity from that binding.
+      source_revision_ref: Exact immutable selected source revision, established under the original binding authority.
+      selection_hash: Sha256Digest identifying the exact authorized selection under the owning integrity profile.
+      members: Array of closed member records sorted ascending by member_ref in canonical UTF-16 order.
+    member_record:
+      required_fields:
+        member_ref: Exact declared member identity, unique within its binding.
+        source_member_ref: Exact source member reference that the verified binding assigns to member_ref.
+      additional_members: forbidden
+    source_check: Every ref, revision, selection and member relation is projected from or verified against the exact
+      authenticated runtime Owner declaration in provider_governed_data_json_triad_contract.owner_declaration_boundary.
+      These P2-local wire keys do not create new Q-wide fields.
+    cardinality: Each binding occurs exactly once over the three data files; each declared member occurs once within its binding.
+      Unknown members, duplicate identities and cross-category substitution fail closed.
+  material_envelope_entry:
+    closed_object: true
+    required_fields:
+      binding_ref: Exact ref of the enclosing file's binding.
+      member_ref: Exact declared member in that binding.
+      material_envelope: Value conforming to the exact MaterialEnvelope schema_ref.
+    optional_fields:
+      inline_fact_set: JSON fact-set body. Allowed and required for an INLINE_FACT_SET entry only when authorized by the exact
+        owning source and bounded-payload policy.
+    schema_ref: Q.SS.STD.META.CONTRACT.GOVERNED_DATA_MATERIAL@${CURRENT}#/local_protocol_schemas/material_envelope
+    mode_authority_ref: Q.SS.STD.META.CONTRACT.GOVERNED_DATA_MATERIAL@${CURRENT}#/material_representation_contract
+    cardinality: Exactly one entry for each serialized binding/member pair. No orphan envelopes. Empty category files keep
+      both arrays empty.
+    material_integrity: Verify the reused envelope and material content_hash under its exact integrity_profile_ref. For inline
+      material verify the inline_fact_set under that profile. External modes carry the original envelope and authorized snapshot/manifest
+      refs; the artifact body and chunks are not embedded. The body carrier is outside MaterialEnvelope and does not alter
+      that schema.
+  ordered_file_hashes:
+    name: OrderedFileHashes
+    type: fixed_length_JSON_array
+    length: 3
+    positions:
+    - static.json verified raw byte hash
+    - dynamic.json verified raw byte hash
+    - runtime.json verified raw byte hash
+    member_type_ref: '#/data_wire_format/sha256_digest'
+    serialization_ref: '#/data_wire_format/canonical_profile'
+    preimage: Compact canonical UTF-8 JSON of those three Sha256Digest strings in the stated order, including brackets, quotes
+      and comma separators. No filenames, object keys, whitespace, prefix bytes or final newline surround the array.
+    triad_set_hash: Raw bytes hash of exactly that serialized array.
+  committed_set_evidence:
+    closed_object: true
+    required_fields:
+      provider_domain_ref: Exact provider domain that owns the commit and its transport binding.
+      source_ref: Exact immutable authorized source snapshot common to the three files.
+      generation_ref: Exact single generation that owns the commit, all three file records and their hashes.
+      commit_ref: Exact immutable Provider commit identity.
+      capability_contract_ref: Exact capability identity common to the three files.
+      capability_contract_content_hash: Exact source bytes digest common to the three files.
+      p2_contract_ref: Exact P2 identity common to the three files.
+      ordered_file_hashes: The verified OrderedFileHashes array.
+      triad_set_hash: Exact digest recomputed from that array.
+    carrier: Metadata of the existing committed-set value and its notification/fetch branches, outside the three data files.
+    emission: Only the owning Provider Domain store can establish that this exact set committed. Bind the same snapshot and
+      generation to every file and verified digest in one durable read-back/atomic commit; authority evidence must be verifiable
+      against that commit. A self-reported current flag or a fresh recomputation is insufficient.
+publication_wire_format:
+  canonical_profile_ref: '#/data_wire_format/canonical_profile'
+  digest_ref: '#/data_wire_format/sha256_digest'
+  owner_surface_authority_ref: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/capability_extraction_contract/external_handoff_boundary
+  publication_record:
+    closed_object: true
+    required_fields:
+      publication_ref: Exact governed Provider publication identity, independent of the publication_hash being calculated.
+        It identifies one immutable committed record.
+      provider_domain_ref: Exact Provider Domain that owns the committed publication.
+      capability_contract_ref: Exact Provider P1 Capability Contract used for the publication.
+      capability_contract_content_hash: Raw bytes hash of the exact original Capability Contract, independently verified.
+      q_interface_bindings: Array of exact authorized Interface binding records.
+      publication_artifact_binding: Exact artifact_binding record.
+      provider_endpoint_projection: Array of exact authorized Provider P1 Owner endpoint declaration projections.
+      authorized_surface_binding: Exact Owner authority_binding record.
+      publication_hash: Canonical value hash of the publication_preimage.
+    publication_preimage:
+      all_required_fields_except:
+      - publication_hash
+      additional_exclusions: []
+    canonical_bytes: Canonical validated JSON of the complete publication_record, including publication_hash. Transport and
+      durable read-back carry these exact bytes.
+    integrity: publication_hash covers every preimage member including artifact locator binding, Owner evidence references
+      and the authorized subset. Commit/read-back and peer identity checks bind the complete bytes, including their publication_hash
+      field.
+    source_and_closure:
+      authority_refs:
+        external_handoff_boundary: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/capability_extraction_contract/external_handoff_boundary
+        source_declaration_vs_resolved_projection: Q.SS.STD.P1.CONTRACT.BUSINESS_RUNTIME@V0197#/capability_extraction_contract/source_declaration_vs_resolved_projection
+      source: Require the authenticated Provider P1 Owner's resolved static extraction projection. Verify it against the actual
+        extraction result and the exact original Capability Contract ref/raw-byte hash. Verify the exact
+        public Operation, Q Interface, contract, type, error and dependency closure. Every projected endpoint and Interface
+        must come from that verified projection. Author-stage unresolved hashes cannot establish a verified projection.
+      authority_boundary: P1 supplies static extraction authority. P2 selects the downstream publication role and commits
+        only the verified projection bound to that exact Contract ref/hash, which cannot prove the Owner by itself.
+      representation: The original Contract ref/hash, q_interface_bindings, authorized_surface_binding and provider_endpoint_projection
+        are the record's representation of source and closure. Resolve the source and closure evidence from those exact
+        identities and the verified P1 static extraction authority. No additional closure bytes are concatenated and a missing
+        or unverified source blocks publication.
+      commit: Materialize and verify the external executable and the original source before publication. Persist and durably
+        read back the complete canonical publication bytes, recomputing publication_hash before the record is exposed as committed.
+  q_interface_binding:
+    required_fields:
+      interface_ref: Exact Provider Q Interface identity.
+      operation_ref: Exact Provider P1 Operation named by that Interface.
+      request_contract_ref: Exact original request identity.
+      response_contract_ref: Exact original response identity.
+      stable_error_contract_ref: Exact original StableError identity.
+      outcome_contract_ref: Exact original outcome identity.
+    order: Ascending interface_ref under canonical UTF-16 comparison. Duplicate Interface refs, inferred Operation association
+      and members absent from the verified projection fail closed.
+    additional_members: forbidden
+  artifact_binding:
+    required_fields:
+      artifact_ref: Exact logical executable artifact identity.
+      content_hash: Sha256Digest over the exact external executable material bytes.
+      provider_neutral_locator_binding: Exact governed locator binding ref used for authorized retrieval; never an artifact
+        identity or an embedded credential.
+      entry_symbol_ref: Exact callable Provider export inside those verified artifact bytes.
+    additional_members: forbidden
+    external_bytes: External implementation bytes and Capability Contract original bytes are verified separately against their
+      respective raw bytes hashes. Neither raw byte body is encoded inside publication_record.
+  authority_binding:
+    required_fields:
+      owner_ref: Exact Provider P1 Owner authorized to declare the source Capability and endpoints.
+      static_extraction_authority_ref: Exact independently verified Provider P1 static-extraction source binding.
+      source_integrity_ref: Original integrity-binding ref from the verified static-extraction authority.
+      capability_contract_ref: Exact Capability Contract ref from the verified projection, matching publication_record.capability_contract_ref.
+      capability_contract_content_hash: Raw-byte hash of that original Contract, matching publication_record.capability_contract_content_hash.
+    additional_members: forbidden
+    verification: These values are evidence locators and bindings. Consumer verifies them against independently authenticated
+      Provider P1 Owner static-extraction and source-integrity evidence. The evidence may be carried with the authorized projection
+      on the same connection; its authority derives from the Owner binding. Matching the publication bytes/hash alone does
+      not establish Owner authority.
+  provider_endpoint_projection:
+    container_type: array
+    minimum_items: 1
+    authority_binding_member: authorized_surface_binding
+    members:
+      required:
+      - slot_ref
+      - direction
+      - value_type
+      direction: OUTPUT
+      value_type: CapabilityPublicationBinding
+      slot_ref: Exact Owner-declared Provider P1 output Slot ref declared in the verified projection for that capability.
+      additional_members: forbidden
+    ordering: Ascending slot_ref under canonical UTF-16 comparison. Duplicate, ambiguous or privately scoped entries fail
+      closed.
+    minimum_exposure: The selected exposed output Slot must occur exactly once. Project only actual endpoint entries and Interface/Operation
+      refs declared in the verified projection. The immutable publication can deliver that projection but cannot declare
+      or extend its own authority. Receiving domain target endpoints and dependency declarations are not supplied by the Provider
+      publication.
+  committed_identity:
+    members:
+    - provider_domain_ref
+    - publication_ref
+    - publication_hash
+    source: Verify by exact read-back of the immutable committed Provider record, within the same Provider domain and scope.
+      Receipt of a locator, notice, byte string or caller label alone is not evidence of a committed Provider publication.
