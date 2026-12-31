@@ -1,0 +1,51 @@
+{
+  "record_type": "instance_production_deployment_evidence",
+  "recorded_at": "2026-12-31T20:10:40.629012+00:00",
+  "instance_ref": "Q.2027.NEW_YEAR_CELEBRATION.ZHONGBO_WANG@V0001",
+  "instance_path": "repository/instances/Q.2027.NEW_YEAR_CELEBRATION.ZHONGBO_WANG@V0001.yaml",
+  "instance_sha256": "57cd7082fcff97230e3f5dc856094c3f213f9aa4418d99dd1b5310fc36d4e6ef",
+  "source_commit": "127bb66213308b0a7c93a86c765f04b42bd1a249",
+  "ui_activation": {
+    "repository": "emerson-collab/Q.UI",
+    "commit": "0bd753e387215cf7b499f5c6cd0d47fe9238e171",
+    "path": "repository/newyear/personal/activation.json",
+    "state": "active",
+    "artifact_id": "sha256:6c2cf1b90f24166e60951dc53cf55d46792c434344d33664fd02812e526f8382",
+    "activation_instance_id": "sha256:f090ff655e3d4b1f62f77214bd0d9e6cf4e578549da3dd6939244e834af1af0b",
+    "receipt": "sha256:62902c35d85513445afd1198b223a80ec2fd333b6d8ef77063315542ed429e72"
+  },
+  "vercel": {
+    "team": "goqik",
+    "project": "zhongbo-2027",
+    "project_id": "prj_ChPtwbTDRpXsCk3nxdo06EE4lwpV",
+    "deployment_id": "dpl_D7vryVKm26MznkXfG3Zju1c9Rf3e",
+    "target": "production",
+    "ready_state": "READY",
+    "created_at": "2026-12-31T18:04:29.787Z",
+    "ready_at": "2026-12-31T18:04:32.577Z",
+    "url": "https://zhongbo-2027.vercel.app/",
+    "password_protection": false,
+    "sso_protection": false,
+    "trusted_ips": false
+  },
+  "anonymous_get": [
+    {
+      "at": "2026-12-31T19:45:45.891Z",
+      "status": 200,
+      "url": "https://zhongbo-2027.vercel.app/",
+      "sha256": "05eb6babfc86cbbc4e9a1fb8d3ec61dc5b7f07ef8673839785faf0fd970bb7a0"
+    },
+    {
+      "at": "2026-12-31T19:45:45.939Z",
+      "status": 200,
+      "url": "https://zhongbo-2027.vercel.app/host.js",
+      "sha256": "6589cf47c977017c895a5c26b0981aa3e7de31d9d459a7b7686d7169f3465209"
+    },
+    {
+      "at": "2026-12-31T19:45:45.954Z",
+      "status": 200,
+      "url": "https://zhongbo-2027.vercel.app/PLATFORM.css",
+      "sha256": "daa43f45014286f242e63805ecac02bd2c87e977e1b4517d3004b89cc964ac23"
+    }
+  ]
+}
